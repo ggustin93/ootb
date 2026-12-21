@@ -9,7 +9,8 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Formulaires du site
 
-- **L'inscription à la newsletter fonctionne de nouveau** — Le formulaire affichait une erreur au lieu d'enregistrer l'adresse. C'est corrigé et vérifié sur le site : une inscription de test est arrivée dans la table des abonnés, puis a été retirée. Les personnes qui ont essayé de s'inscrire pendant la panne n'ont pas été enregistrées ; elles peuvent le refaire dès maintenant.
+- **L'inscription à la newsletter est rétablie** — Le formulaire enregistre de nouveau chaque adresse dans la table des abonnés. C'est vérifié sur le site, avec une inscription de test retirée ensuite.
+- **Inviter vos visiteurs à s'inscrire** — Les inscriptions tentées pendant l'interruption n'ont pas été enregistrées. Pour ne perdre personne, je vous propose un rappel sur le site et sur vos réseaux. Je prépare le texte et l'annonce si vous le souhaitez.
 - **Formulaires de contact et de newsletter mieux protégés** — Ils n'acceptent plus que l'envoi du formulaire lui-même. Chaque adresse est vérifiée avant d'être enregistrée, et le site donne la même réponse que l'adresse soit nouvelle ou déjà inscrite.
 - **Une personne déjà abonnée garde sa fiche** — Si elle se réinscrit, aucun doublon n'est créé et sa date d'inscription d'origine est conservée.
 - **Contrôles automatiques** — De nouveaux tests vérifient ces deux formulaires avant chaque mise en ligne.
@@ -22,7 +23,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Ce dont j'ai besoin de votre part
 
-- **Une nouvelle clé Brevo** — Les inscriptions à la newsletter arrivent bien dans NocoDB, mais pas encore dans votre liste Brevo : la clé qui relie le site à Brevo n'est plus active. Deux possibilités : vous créez une clé dans Brevo (« SMTP et API », puis « Clés API ») et vous me la transmettez, ou vous m'ouvrez un accès au compte et je m'en charge. Dès que je l'ai, je la mets en place et je vérifie que les abonnés arrivent dans la liste.
+- **Une nouvelle clé Brevo** — La clé qui relie le site à Brevo n'est plus valide et doit être renouvelée, pour que les inscriptions arrivent aussi dans votre liste Brevo. En attendant, elles sont enregistrées dans NocoDB : rien n'est perdu. Le plus simple : dans Brevo, ouvrez « SMTP et API », puis « Clés API », créez une nouvelle clé et transmettez-la-moi. Cela prend deux minutes. Dès que je l'ai, je la mets en place, je vérifie qu'une inscription arrive dans la liste, et je complète cette liste avec les abonnés enregistrés dans NocoDB.
 
 **Fichiers modifiés** : `netlify/functions/submit-contact.js`, `netlify/functions/submit-newsletter.js`, `src/components/sections/NewsletterSection.astro`, `CHANGELOG-2026.md`
 

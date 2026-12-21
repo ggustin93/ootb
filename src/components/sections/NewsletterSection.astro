@@ -22,12 +22,6 @@ const NOCODB_API_TOKEN = import.meta.env.NOCODB_API_TOKEN;
 const isTokenValid = NOCODB_API_TOKEN && NOCODB_API_TOKEN.trim() !== '';
 console.log(`Mode détecté côté serveur pour newsletter: ${isTokenValid ? 'PRODUCTION' : 'TEST'}`);
 
-// Configuration NocoDB mise à jour avec les informations fournies
-const NOCODB_ORG_ID = 'noco';
-const NOCODB_PROJECT_ID = 'p41z6qweidro6nu';
-const NOCODB_TABLE_ID = 'm6hnpjey4laav0z';
-const NOCODB_VIEW_ID = 'vwcs0f92mc8rh0s5';
-
 const defaultSocialLinks = [
   {
     name: 'YouTube',
@@ -172,10 +166,6 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
             <input type="hidden" name="tags" value="site-web,newsletter" />
             <input type="hidden" name="redirect_url" value={redirectSuccess} />
             <input type="hidden" name="timestamp" value="" />
-            <input type="hidden" name="nocodb_org_id" value={NOCODB_ORG_ID} />
-            <input type="hidden" name="nocodb_project_id" value={NOCODB_PROJECT_ID} />
-            <input type="hidden" name="nocodb_table_id" value={NOCODB_TABLE_ID} />
-            <input type="hidden" name="nocodb_view_id" value={NOCODB_VIEW_ID} />
           </div>
 
           <!-- Case à cocher pour la politique de confidentialité - Style amélioré -->
@@ -438,10 +428,6 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
           timestamp: formData.get('timestamp') || now.toISOString(),
           "Date d'inscription": formattedDate,
           privacyAccepted: formData.get('privacy-policy') === 'on',
-          nocodb_org_id: formData.get('nocodb_org_id'),
-          nocodb_project_id: formData.get('nocodb_project_id'),
-          nocodb_table_id: formData.get('nocodb_table_id'),
-          nocodb_view_id: formData.get('nocodb_view_id'),
         };
 
         // console.log('🚀 Soumission du formulaire à l\'API...');

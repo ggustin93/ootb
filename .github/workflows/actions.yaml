@@ -60,3 +60,4 @@ jobs:
       - run: npm run test:utils
       - run: npm run test:media
       - run: node netlify/functions/__tests__/all-functions.test.js
+      - run: node netlify/functions/__tests__/production-mode.test.js

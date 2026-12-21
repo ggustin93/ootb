@@ -251,12 +251,9 @@ async function testContactForm() {
   assert(body.success === true, 'success=true');
   assert(body.isTestMode === true, 'isTestMode=true');
 
-  // 3b. GET → diagnostic mode test
+  // 3b. GET → refusé (la fonction ne sert qu'à recevoir le formulaire)
   const resGet = await contactHandler({ httpMethod: 'GET' });
-  const bodyGet = JSON.parse(resGet.body);
-  assert(resGet.statusCode === 200, 'GET (diagnostic) → 200');
-  assert(bodyGet.isTestMode === true, 'GET isTestMode=true');
-  assert(bodyGet.expectedStructure !== undefined, 'Retourne la structure attendue');
+  assert(resGet.statusCode === 405, 'GET → 405');
 
   // 3c. Méthode invalide
   const r405 = await contactHandler({ httpMethod: 'DELETE' });
@@ -295,14 +292,12 @@ async function testNewsletter() {
   });
   assert(r400.statusCode === 400, 'POST sans email → 400');
 
-  // 4c. GET → diagnostic mode test
+  // 4c. GET → refusé (la fonction ne sert qu'à recevoir le formulaire)
   const resGet = await newsletterHandler({
     httpMethod: 'GET',
     rawUrl: 'https://example.com/api/submit-newsletter',
   });
-  const bodyGet = JSON.parse(resGet.body);
-  assert(resGet.statusCode === 200, 'GET (diagnostic) → 200');
-  assert(bodyGet.mode === 'test', 'GET mode=test');
+  assert(resGet.statusCode === 405, 'GET → 405');
 
   // 4d. Méthode invalide
   const r405 = await newsletterHandler({ httpMethod: 'PUT' });

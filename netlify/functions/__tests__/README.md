@@ -17,7 +17,7 @@ node netlify/functions/__tests__/e2e-submit-newsletter.js
 
 | File                              | Type | Token   | Scope                                                                                                                                                                                           |
 | --------------------------------- | ---- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `all-functions.test.js`           | Unit | No      | **Les 3 fonctions** : pedagogical-sheet (dont anti-spam), contact, newsletter (75 tests)                                                                                                        |
+| `all-functions.test.js`           | Unit | No      | **Les 3 fonctions** : pedagogical-sheet (dont anti-spam), contact, newsletter (76 tests)                                                                                                        |
 | `production-mode.test.js`         | Unit | No      | Contact et newsletter en mode production face à un faux NocoDB local : GET refusé, base et table fixées côté serveur, pas de données personnelles dans les logs, chargement une fois empaquetée |
 | `e2e-submit-pedagogical-sheet.js` | E2E  | **Yes** | Fiche pédagogique : round-trip NocoDB API, vérification, cleanup                                                                                                                                |
 | `e2e-submit-contact.js`           | E2E  | **Yes** | Contact : round-trip NocoDB API, vérification, cleanup                                                                                                                                          |
@@ -25,7 +25,7 @@ node netlify/functions/__tests__/e2e-submit-newsletter.js
 
 ## Unit Tests (`all-functions.test.js`)
 
-75 tests couvrant les 3 fonctions Netlify :
+76 tests couvrant les 3 fonctions Netlify :
 
 ### Tests transversaux
 
@@ -178,12 +178,12 @@ Quand un formulaire retourne **"Nous n'avons pas pu enregistrer votre fiche péd
 
 Chaque fonction pointe vers un projet/table NocoDB **distinct** :
 
-| Fonction             | Project ID        | Table ID           | Env vars dédiées                                       |
-| -------------------- | ----------------- | ------------------ | ------------------------------------------------------ |
-| Fiche pédagogique    | `pzafxqd4lr77r0v` | `mur92i1x276ldbg`  | `NOCODB_FICHES_TABLE_ID`                               |
-| Contact              | `pn7128r4idyluf0` | `mza30wqm38wsmib`  | `NOCODB_CONTACT_PROJECT_ID`, `NOCODB_CONTACT_TABLE_ID` |
-| Newsletter           | `p41z6qweidro6nu` | `m6hnpjey4laav0z`  | `NOCODB_NEWSLETTER_TABLE_ID`                           |
-| Build (fiches, View) | `pzafxqd4lr77r0v` | `vwp6ybxaurqxfimt` | `NOCODB_TABLE_ID` (View ID!)                           |
+| Fonction             | Project ID        | Table ID           | Env vars dédiées                                             |
+| -------------------- | ----------------- | ------------------ | ------------------------------------------------------------ |
+| Fiche pédagogique    | `pzafxqd4lr77r0v` | `mur92i1x276ldbg`  | `NOCODB_FICHES_TABLE_ID`                                     |
+| Contact              | `pn7128r4idyluf0` | `mza30wqm38wsmib`  | `NOCODB_CONTACT_PROJECT_ID`, `NOCODB_CONTACT_TABLE_ID`       |
+| Newsletter           | `p41z6qweidro6nu` | `m6hnpjey4laav0z`  | `NOCODB_NEWSLETTER_PROJECT_ID`, `NOCODB_NEWSLETTER_TABLE_ID` |
+| Build (fiches, View) | `pzafxqd4lr77r0v` | `vwp6ybxaurqxfimt` | `NOCODB_TABLE_ID` (View ID!)                                 |
 
 ### Env var priority for Table ID (submit-pedagogical-sheet)
 

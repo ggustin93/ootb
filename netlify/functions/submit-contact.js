@@ -43,11 +43,6 @@ const initNocoDBApi = () => {
   }
 };
 
-// Vérifier si un objet est une erreur API
-const isApiError = (error) => {
-  return error && typeof error === 'object' && 'response' in error;
-};
-
 export const handler = async (event) => {
   // Gérer les requêtes POST (soumission d'un message de contact)
   if (event.httpMethod === 'POST') {
@@ -105,7 +100,6 @@ export const handler = async (event) => {
             success: false,
             message:
               'Nous rencontrons actuellement un problème technique. Notre équipe a été informée et travaille à résoudre ce problème. Veuillez réessayer ultérieurement.',
-            error: 'API NocoDB non initialisée',
           }),
           headers: {
             'Content-Type': 'application/json',
@@ -138,19 +132,14 @@ export const handler = async (event) => {
           },
         };
       } catch (error) {
-        console.error('❌ Erreur API lors de la soumission:', error.response?.data?.msg || error.message);
-
-        const statusCode = isApiError(error) && error.response?.status ? error.response.status : 500;
-        const errorMessage =
-          isApiError(error) && error.response?.data?.msg ? error.response.data.msg : error.message || 'Erreur inconnue';
+        console.error('❌ Erreur API lors de la soumission:', error.response?.status || error.name);
 
         return {
-          statusCode,
+          statusCode: 500,
           body: JSON.stringify({
             success: false,
             message:
               "Nous n'avons pas pu envoyer votre message. Veuillez vérifier votre connexion internet et réessayer. Si le problème persiste, contactez-nous par email.",
-            error: errorMessage,
           }),
           headers: {
             'Content-Type': 'application/json',
@@ -158,7 +147,7 @@ export const handler = async (event) => {
         };
       }
     } catch (error) {
-      console.error('❌ Erreur lors du traitement de la requête:', error.message);
+      console.error('❌ Erreur lors du traitement de la requête:', error.name);
 
       return {
         statusCode: 500,
@@ -166,7 +155,6 @@ export const handler = async (event) => {
           success: false,
           message:
             "Une erreur s'est produite lors du traitement de votre demande. Veuillez vérifier les informations saisies et réessayer.",
-          error: error.message || 'Erreur inconnue',
         }),
         headers: {
           'Content-Type': 'application/json',

@@ -24,6 +24,22 @@ console.log('📝 Configuration:', {
   BREVO_LIST_ID,
 });
 
+// Lettres, chiffres et . _ % + ' - seulement : l'adresse entre dans un filtre NocoDB,
+// dont la syntaxe utilise les parenthèses, la virgule et le tilde.
+const EMAIL_PATTERN = /^[\p{L}\p{N}._%+'-]+@[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u;
+
+// Même réponse que l'adresse soit nouvelle ou déjà inscrite, pour ne pas révéler qui est abonné.
+const subscribedResponse = () => ({
+  statusCode: 200,
+  body: JSON.stringify({
+    success: true,
+    message: 'Votre inscription a été enregistrée avec succès',
+  }),
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
 // Initialiser l'API NocoDB
 const initNocoDBApi = () => {
   console.log("🔄 Initialisation de l'API NocoDB...");
@@ -115,8 +131,8 @@ const addContactToBrevoList = async (email) => {
       } catch (addError) {
         // Si l'ajout à la liste échoue également, logger l'erreur
         console.error(
-          `❌ Erreur lors de l'ajout du contact ${email} à la liste:`,
-          addError.response?.body || addError.message
+          "❌ Erreur lors de l'ajout du contact à la liste Brevo:",
+          addError.response?.body?.code || addError.name
         );
 
         // Si c'est une erreur "déjà dans la liste", considérer comme un succès
@@ -129,7 +145,7 @@ const addContactToBrevoList = async (email) => {
       }
     }
   } catch (error) {
-    console.error('❌ Erreur lors de la gestion du contact Brevo:', error.response?.body?.code || error.message);
+    console.error('❌ Erreur lors de la gestion du contact Brevo:', error.response?.body?.code || error.name);
     return false;
   }
 };
@@ -144,8 +160,7 @@ export const handler = async (event) => {
       const data = JSON.parse(event.body);
 
       // Vérifier si les données essentielles sont présentes
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!data.email || !emailRegex.test(data.email)) {
+      if (typeof data.email !== 'string' || !EMAIL_PATTERN.test(data.email)) {
         console.error('❌ Données invalides: email manquant ou invalide');
         return {
           statusCode: 400,
@@ -223,47 +238,21 @@ export const handler = async (event) => {
           }
         );
 
-        if (existingSubscribers.list && existingSubscribers.list.length > 0) {
-          console.log('⚠️ Email déjà inscrit');
+        // La ligne trouvée doit porter exactement l'adresse envoyée. Une requête anonyme
+        // ne modifie jamais la ligne d'un abonné existant (date, consentement).
+        const alreadySubscribed = (existingSubscribers.list || []).some(
+          (row) => typeof row.Email === 'string' && row.Email.toLowerCase() === data.email.toLowerCase()
+        );
 
-          // Mettre à jour l'abonné existant
-          const existingSubscriber = existingSubscribers.list[0];
-          const existingId = existingSubscriber.Id || existingSubscriber.id;
+        if (alreadySubscribed) {
+          console.log('ℹ️ Adresse déjà inscrite, ligne inchangée');
 
-          if (!existingId) {
-            console.error("❌ Impossible de trouver l'ID de l'abonné existant");
-            throw new Error("ID de l'abonné non trouvé");
-          }
-
-          await api.dbTableRow.update(NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_NEWSLETTER_TABLE_ID, existingId, {
-            "Date d'inscription": formattedData["Date d'inscription"],
-            'Politique de confidentialité acceptée': formattedData['Politique de confidentialité acceptée'],
-          });
-
-          console.log('✅ Abonné existant mis à jour avec succès');
-
-          // Ajouter le contact à la liste Brevo si l'API est configurée
           if (BREVO_API_KEY) {
             const brevoResult = await addContactToBrevoList(data.email);
             console.log('📝 Résultat Brevo:', brevoResult);
           }
 
-          return {
-            statusCode: 200,
-            body: JSON.stringify({
-              success: true,
-              message: 'Votre inscription a été mise à jour avec succès',
-              data: {
-                email: data.email,
-                updated: true,
-                timestamp: new Date().toISOString(),
-                formattedDate: formattedData["Date d'inscription"],
-              },
-            }),
-            headers: {
-              'Content-Type': 'application/json',
-            },
-          };
+          return subscribedResponse();
         }
 
         // Créer un nouvel abonné
@@ -284,25 +273,9 @@ export const handler = async (event) => {
           console.log('📝 Résultat Brevo:', brevoResult);
         }
 
-        return {
-          statusCode: 201,
-          body: JSON.stringify({
-            success: true,
-            message: 'Votre inscription a été enregistrée avec succès',
-            data: {
-              email: data.email,
-              created: true,
-              timestamp: new Date().toISOString(),
-              formattedDate: formattedData["Date d'inscription"],
-              brevoSync: BREVO_API_KEY ? true : false,
-            },
-          }),
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        };
+        return subscribedResponse();
       } catch (error) {
-        console.error('❌ Erreur lors de la soumission à NocoDB:', error.response?.data?.msg || error.message);
+        console.error('❌ Erreur lors de la soumission à NocoDB:', error.response?.status || error.name);
 
         return {
           statusCode: 500,
@@ -318,7 +291,7 @@ export const handler = async (event) => {
       }
     } catch (error) {
       const isParseError = error instanceof SyntaxError;
-      console.error('❌ Erreur lors du traitement de la requête:', error.message);
+      console.error('❌ Erreur lors du traitement de la requête:', error.name);
 
       return {
         statusCode: isParseError ? 400 : 500,

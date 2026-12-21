@@ -32,7 +32,7 @@ dotenv.config();
 const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://app.nocodb.com';
 const NOCODB_API_TOKEN = process.env.NOCODB_API_TOKEN;
 const NOCODB_ORG_ID = process.env.NOCODB_ORG_ID || 'noco';
-const NOCODB_PROJECT_ID = process.env.NOCODB_PROJECT_ID || 'p41z6qweidro6nu';
+const NOCODB_PROJECT_ID = process.env.NOCODB_NEWSLETTER_PROJECT_ID || 'p41z6qweidro6nu';
 const NOCODB_TABLE_ID = process.env.NOCODB_NEWSLETTER_TABLE_ID || 'm6hnpjey4laav0z';
 
 const TEST_EMAIL = 'e2e-newsletter@outofthebooks.test';
@@ -132,11 +132,7 @@ async function testHandlerSubmission() {
   const response = await handler(event);
   const body = JSON.parse(response.body);
 
-  // Newsletter retourne 201 pour une création
-  assert(
-    response.statusCode === 201 || response.statusCode === 200,
-    `Status HTTP: ${response.statusCode} (attendu: 200 ou 201)`
-  );
+  assert(response.statusCode === 200, `Status HTTP: ${response.statusCode} (attendu: 200)`);
   assert(body.success === true, `success: ${body.success}`);
 
   if (!body.success) {
@@ -166,7 +162,7 @@ async function testRecordExists(api) {
   }
 }
 
-async function testDuplicateHandling() {
+async function testDuplicateHandling(api) {
   console.log('\n🧪 TEST E: Gestion des doublons (re-soumission)');
 
   const event = {
@@ -177,9 +173,15 @@ async function testDuplicateHandling() {
   const response = await handler(event);
   const body = JSON.parse(response.body);
 
-  assert(response.statusCode === 200, `Re-soumission → 200 (mise à jour)`);
+  // Même réponse qu'une première inscription : elle ne révèle pas que l'adresse est connue.
+  assert(response.statusCode === 200, `Re-soumission → 200`);
   assert(body.success === true, 'success=true');
-  assert(body.data && body.data.updated === true, 'Détecté comme mise à jour (pas doublon)');
+
+  const rows = await api.dbTableRow.list(NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_TABLE_ID, {
+    where: `(Email,eq,${TEST_EMAIL})`,
+    limit: 10,
+  });
+  assert((rows.list || []).length === 1, 'Pas de doublon en base');
 }
 
 // ═══════════════════════════════════════════════════════
@@ -209,7 +211,7 @@ async function run() {
       await new Promise((r) => setTimeout(r, 1000));
       await testRecordExists(api);
       // Test de re-soumission (doublon)
-      await testDuplicateHandling();
+      await testDuplicateHandling(api);
     }
   } finally {
     await cleanupTestRecords(api);

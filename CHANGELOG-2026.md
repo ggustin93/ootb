@@ -5,6 +5,29 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.2] — 2026-12-21
+
+### Formulaires du site
+
+- **L'inscription à la newsletter fonctionne de nouveau** — Le formulaire affichait une erreur au lieu d'enregistrer l'adresse. C'est corrigé et vérifié sur le site : une inscription de test est arrivée dans la table des abonnés, puis a été retirée. Les personnes qui ont essayé de s'inscrire pendant la panne n'ont pas été enregistrées ; elles peuvent le refaire dès maintenant.
+- **Formulaires de contact et de newsletter mieux protégés** — Ils n'acceptent plus que l'envoi du formulaire lui-même. Chaque adresse est vérifiée avant d'être enregistrée, et le site donne la même réponse que l'adresse soit nouvelle ou déjà inscrite.
+- **Une personne déjà abonnée garde sa fiche** — Si elle se réinscrit, aucun doublon n'est créé et sa date d'inscription d'origine est conservée.
+- **Contrôles automatiques** — De nouveaux tests vérifient ces deux formulaires avant chaque mise en ligne.
+
+### NocoDB : incident du 16 décembre
+
+- **D'après NocoDB, vos données n'ont pas été consultées** — NocoDB, le service qui héberge les tables du festival et des formulaires, a subi une intrusion le 16 décembre et a publié son rapport le 18. D'après ce rapport, aucun enregistrement n'a été lu ni modifié, et ni les mots de passe ni les clés d'accès n'ont été pris. NocoDB a écrit personnellement aux comptes concernés : si vous n'avez reçu que l'annonce générale, le vôtre ne l'est pas.
+- **Une reconnexion vous sera demandée** — NocoDB a déconnecté tous ses utilisateurs par précaution. Votre mot de passe habituel fonctionne.
+- **Liens de partage passés en revue** — Les trois formulaires 2027 (Stands, Ateliers, Conférences) restent accessibles par leur lien, comme prévu. Le tableau des stands se consulte désormais en étant connecté à NocoDB : son lien public, que le site n'utilisait pas, est fermé.
+
+### Ce dont j'ai besoin de votre part
+
+- **Une nouvelle clé Brevo** — Les inscriptions à la newsletter arrivent bien dans NocoDB, mais pas encore dans votre liste Brevo : la clé qui relie le site à Brevo n'est plus active. Deux possibilités : vous créez une clé dans Brevo (« SMTP et API », puis « Clés API ») et vous me la transmettez, ou vous m'ouvrez un accès au compte et je m'en charge. Dès que je l'ai, je la mets en place et je vérifie que les abonnés arrivent dans la liste.
+
+**Fichiers modifiés** : `netlify/functions/submit-contact.js`, `netlify/functions/submit-newsletter.js`, `src/components/sections/NewsletterSection.astro`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.1] — 2026-11-27
 
 ### Foire aux questions complétée

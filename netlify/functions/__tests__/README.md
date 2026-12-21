@@ -6,6 +6,9 @@
 # Unit tests — toutes les fonctions (no token needed, runs offline)
 node netlify/functions/__tests__/all-functions.test.js
 
+# Contact et newsletter en mode production, face à un faux NocoDB local (no token needed, runs offline)
+node netlify/functions/__tests__/production-mode.test.js
+
 # E2E tests avec vrai NocoDB (requires token)
 echo "NOCODB_API_TOKEN=your_token" > .env
 node netlify/functions/__tests__/e2e-submit-pedagogical-sheet.js

@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import SibApiV3Sdk from 'sib-api-v3-sdk';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -49,6 +50,12 @@ const server = http.createServer((req, res) => {
   requests.push({ method: req.method, url: decodeURIComponent(req.url) });
   req.resume();
   res.setHeader('Content-Type', 'application/json');
+  if (req.url.startsWith('/contacts')) {
+    // Faux Brevo : le contact existe déjà, puis il est déjà dans la liste.
+    res.statusCode = 400;
+    res.end(JSON.stringify({ code: 'duplicate_parameter', message: `Contact ${VISITOR_EMAIL} already in list` }));
+    return;
+  }
   if (req.method === 'GET') {
     // Une recherche par e-mail ne trouve rien : le visiteur est un nouvel abonné.
     // Une recherche exacte ne trouve que l'abonnée déjà inscrite. Un filtre élargi
@@ -193,9 +200,32 @@ async function run() {
     assert(res.statusCode === 200, `adresse valide acceptée : ${valid}`);
   }
 
-  // 7. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
+  // 7. Newsletter : l'inscription part vers Brevo, sans adresse dans les logs même si Brevo refuse
+  process.env.BREVO_API_KEY = 'cle-de-test';
+  SibApiV3Sdk.ApiClient.instance.basePath = process.env.NOCODB_BASE_URL;
+  captureLogs();
+  const { handler: newsletterWithBrevo } = await import('../submit-newsletter.js?brevo');
+  requests.length = 0;
+  logs.length = 0;
+  const brevoPost = await newsletterWithBrevo({
+    httpMethod: 'POST',
+    body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
+  });
+  releaseLogs();
+  delete process.env.BREVO_API_KEY;
+  const brevoCalls = requests.filter((r) => r.url.startsWith('/contacts')).map((r) => r.url);
+  assert(brevoPost.statusCode === 200, 'POST avec Brevo → 200');
+  assert(brevoCalls.includes('/contacts'), 'le contact est envoyé à Brevo');
+  assert(
+    brevoCalls.some((u) => u.endsWith('/contacts/add')),
+    'puis ajouté à la liste si Brevo le connaît déjà'
+  );
+  assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "refus de Brevo : l'e-mail n'est pas dans les logs");
+
+  // 8. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
   console.log('\n🧪 Newsletter, empaquetée comme sur Netlify');
-  const outfile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ootb-fn-')), 'submit-newsletter.cjs');
+  const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ootb-fn-'));
+  const outfile = path.join(bundleDir, 'submit-newsletter.cjs');
   await build({
     entryPoints: [path.join(here, '../submit-newsletter.js')],
     outfile,
@@ -214,6 +244,7 @@ async function run() {
   }
   releaseLogs();
   assert(loadError === null, `se charge sans erreur${loadError ? ` (${loadError.message.slice(0, 60)})` : ''}`);
+  fs.rmSync(bundleDir, { recursive: true, force: true });
   assert(typeof bundled?.handler === 'function', 'expose son handler');
 }
 

@@ -15,10 +15,14 @@ export function shouldFetchNocoDB(env = process.env) {
  * sinon le site resterait figé sans que personne le sache.
  */
 export function isNocoDBOutage(error) {
-  const source = error?.cause ?? error;
+  // Erreur reformulée par le script : l'erreur d'axios est dans sa cause.
+  // axios range lui-même l'erreur du réseau dans la cause de la sienne : ne pas descendre plus bas.
+  const source = error?.isAxiosError ? error : error?.cause;
   if (!source?.isAxiosError) return false;
   const { status, data } = source.response ?? {};
   if (!status) return true;
   if (status === 429 || status >= 500) return true;
-  return status === 403 && data?.error === 'ERR_PLAN_LIMIT_EXCEEDED';
+  if (status !== 403) return false;
+  // NocoDB refuse en JSON ; un 403 d'une autre forme vient d'un intermédiaire (pare-feu, proxy)
+  return typeof data !== 'object' || data?.error === 'ERR_PLAN_LIMIT_EXCEEDED';
 }

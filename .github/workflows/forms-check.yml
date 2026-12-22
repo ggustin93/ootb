@@ -29,7 +29,7 @@ jobs:
           node-version: 22
       - if: github.event.schedule != '45 6 * * 1'
         run: node scripts/check-forms.mjs
-      - if: github.event.schedule == '45 6 * * 1' || inputs.tables
+      - if: ${{ !cancelled() && (github.event.schedule == '45 6 * * 1' || inputs.tables) }}
         run: node scripts/check-nocodb-tables.mjs
         env:
           NOCODB_API_TOKEN: ${{ secrets.NOCODB_API_TOKEN }}

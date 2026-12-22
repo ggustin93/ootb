@@ -384,12 +384,6 @@ async function main() {
       return;
     }
 
-    // Après la lecture seulement : sans réponse de NocoDB, --reset ne doit rien effacer
-    if (args.includes('--reset')) {
-      await resetJsonFiles();
-      console.log('🗑️ Réinitialisation des fichiers JSON effectuée.');
-    }
-
     // Vérifier si des données ont changé
     const dataChanged = standsResponse.dataChanged || ateliersResponse.dataChanged || conferencesResponse.dataChanged;
 
@@ -417,6 +411,12 @@ async function main() {
     if (args.includes('--no-reset')) generationReason += (generationReason ? ', ' : '') + 'option --no-reset activée';
 
     console.log(`🔄 Génération des fichiers nécessaire (${generationReason})...`);
+
+    // Ici seulement : sans réponse de NocoDB ou sans rien à régénérer, --reset ne doit rien effacer
+    if (args.includes('--reset')) {
+      await resetJsonFiles();
+      console.log('🗑️ Réinitialisation des fichiers JSON effectuée.');
+    }
 
     // Convertir les données en événements
     console.log('🔄 Conversion des données en événements...');

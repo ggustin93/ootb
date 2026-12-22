@@ -39,6 +39,16 @@ describe('isNocoDBOutage', () => {
     assert.equal(isNocoDBOutage({ isAxiosError: true, code: 'ETIMEDOUT' }), true);
   });
 
+  it('reconnaît une connexion impossible, dont axios garde la cause', () => {
+    const unreachable = { isAxiosError: true, code: 'ECONNREFUSED', cause: new Error('connect ECONNREFUSED') };
+    assert.equal(isNocoDBOutage(unreachable), true);
+    assert.equal(isNocoDBOutage(new Error('Erreur API NocoDB pour stands page 1', { cause: unreachable })), true);
+  });
+
+  it('reconnaît un refus qui ne vient pas de NocoDB, comme la page d’un pare-feu', () => {
+    assert.equal(isNocoDBOutage(refused(403, '<html>Access denied</html>')), true);
+  });
+
   it('refuse un jeton rejeté, un accès interdit et une table introuvable', () => {
     assert.equal(isNocoDBOutage(refused(401)), false);
     assert.equal(isNocoDBOutage(refused(403, { error: 'ERR_FORBIDDEN' })), false);

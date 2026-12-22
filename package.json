@@ -35,7 +35,7 @@
     "fix-conference-filenames": "NODE_OPTIONS=\"--loader ts-node/esm\" ts-node-esm src/scripts/fix-conference-filenames.ts",
     "clean:logs": "rm -f src/assets/images/events/logs/*.log && echo 'Logs supprimés avec succès'",
     "test:events": "NOCODB_FETCH=true node src/scripts/build-festival-data.js",
-    "fetch:festival": "node src/scripts/build-festival-data.js --fetch-only",
+    "fetch:festival": "NOCODB_FETCH=true node src/scripts/build-festival-data.js --fetch-only",
     "build:events": "NOCODB_FETCH=true node src/scripts/build-festival-data.js --reset",
     "build:events:no-reset": "NOCODB_FETCH=true node src/scripts/build-festival-data.js --no-reset",
     "build:fiches": "NOCODB_FETCH=true node src/scripts/build-fiches-pedagogiques.js",

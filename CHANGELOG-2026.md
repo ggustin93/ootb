@@ -5,6 +5,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.4] — 2026-12-22
+
+### Formulaires plus clairs et mieux protégés
+
+- **Moins de messages indésirables** — Le formulaire de contact demande une adresse valide et un message d'au moins 3 mots. J'ai rejoué cette règle sur les messages déjà reçus : elle écarte la plupart des envois automatiques et aucun vrai message.
+- **Des visiteurs mieux guidés** — Si une information est à corriger, un message simple l'explique et le texte saisi reste en place.
+- **Une protection contre les envois en rafale** — Le contact et la newsletter acceptent jusqu'à 5 envois par minute et par visiteur. Au-delà, il suffit d'attendre une minute.
+- **Vos messages de contact ont une copie de secours** — Si l'enregistrement habituel ne répond pas, le message est transmis à l'hébergeur du site, où je peux le retrouver. La newsletter fonctionne déjà ainsi.
+
+### Tableau de bord
+
+- **Une seule porte d'entrée** — L'ancienne page de connexion, qui ne servait plus, est retirée. Votre accès au tableau de bord et votre mot de passe ne changent pas.
+
+**Fichiers modifiés** : `netlify/functions/*.js`, `netlify.toml`, `src/pages/contact.astro`, `src/components/sections/NewsletterSection.astro`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.3] — 2026-12-22
 
 ### Newsletter : une copie de secours

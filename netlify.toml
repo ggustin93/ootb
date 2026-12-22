@@ -90,20 +90,6 @@
 
 # /api/submit-contact et /api/submit-newsletter : adresse et limite d'envois déclarées dans les fonctions.
 
-# API: Déconnexion
-[[redirects]]
-  from = "/api/auth/logout"
-  to = "/.netlify/functions/logout"
-  status = 200
-  force = true
-
-# API: Connexion
-[[redirects]]
-  from = "/api/auth/login"
-  to = "/.netlify/functions/login"
-  status = 200
-  force = true
-
 # =====================================
 # PROTECTION DASHBOARD (AUTHENTIFICATION)
 # =====================================
@@ -112,6 +98,13 @@
 # /ootb = ancien point d'entrée, conservé comme raccourci.
 [[redirects]]
   from = "/ootb"
+  to = "/dashboard/"
+  status = 301
+  force = true
+
+# /login = ancienne page de connexion, retirée (#65).
+[[redirects]]
+  from = "/login"
   to = "/dashboard/"
   status = 301
   force = true

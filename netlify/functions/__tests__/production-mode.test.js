@@ -378,20 +378,6 @@ async function run() {
   assert(onlyMessage(await postSheet('{illisible')), 'requête illisible : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet(undefined, 'GET')), 'GET : la réponse ne contient que le message');
 
-  // 8b. Connexion : l'adresse de redirection vient de la requête, elle ne va pas dans les logs
-  process.env.SUPABASE_URL = process.env.NOCODB_BASE_URL;
-  process.env.SUPABASE_ANON_KEY = 'cle-de-test';
-  logs.length = 0;
-  captureLogs();
-  const { handler: login } = await import('../login.js');
-  await login({
-    httpMethod: 'POST',
-    headers: {},
-    body: JSON.stringify({ email: VISITOR_EMAIL, redirectTo: `/dashboard?u=${VISITOR_EMAIL}` }),
-  });
-  releaseLogs();
-  assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "connexion : l'e-mail n'est pas dans les logs");
-
   // 9. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
   console.log('\n🧪 Newsletter, empaquetée comme sur Netlify');
   const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ootb-fn-'));

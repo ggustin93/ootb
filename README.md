@@ -242,8 +242,8 @@ CLOUDINARY_API_SECRET=your_cloudinary_secret
 PORTAL_PASSWORD=your_portal_password
 
 # Email Integration
-BREVO_API_KEY=your_brevo_key
-BREVO_LIST_ID=your_brevo_list
+BREVO_API_KEY=            # leave empty locally: no contact is sent to Brevo
+BREVO_LIST_ID=your_brevo_list  # required with a key: there is no default list
 ```
 
 **Netlify Setup**:

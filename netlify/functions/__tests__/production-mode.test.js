@@ -3,7 +3,7 @@
  * face à un faux serveur NocoDB local. Aucune donnée réelle, aucun accès réseau.
  *
  * Vérifie que :
- * - un GET dit seulement si la table répond, sans lire ni renvoyer de donnée personnelle ;
+ * - un GET répond sans appeler NocoDB ;
  * - la requête ne choisit ni la base ni la table visées ;
  * - les données personnelles ne sont pas écrites dans les logs ;
  * - la fonction newsletter se charge une fois empaquetée comme sur Netlify.
@@ -48,7 +48,6 @@ function assert(condition, label) {
 // Faux NocoDB : note chaque requête reçue.
 const requests = [];
 let nocoDBFails = false;
-let nocoDBRedirects = false;
 const server = http.createServer((req, res) => {
   const request = { method: req.method, url: decodeURIComponent(req.url), body: '' };
   requests.push(request);
@@ -58,10 +57,6 @@ const server = http.createServer((req, res) => {
     // Faux Brevo : le contact existe déjà, puis il est déjà dans la liste.
     res.statusCode = 400;
     res.end(JSON.stringify({ code: 'duplicate_parameter', message: `Contact ${VISITOR_EMAIL} already in list` }));
-    return;
-  }
-  if (nocoDBRedirects && !req.url.startsWith('/ailleurs')) {
-    res.writeHead(302, { Location: '/ailleurs' }).end();
     return;
   }
   if (nocoDBFails) {
@@ -114,51 +109,17 @@ async function run() {
   const contact = caller(contactModule.default);
   const newsletter = caller(newsletterModule.default);
 
-  // 1. Un GET sert au contrôle quotidien : il dit si la table répond, et rien d'autre
-  const assertHealthCheck = async (name, call, tablePath) => {
+  // 1. Un GET sert au contrôle quotidien : la fonction dit qu'elle démarre avec son jeton, sans lire NocoDB.
+  // L'adresse est publique et l'offre NocoDB compte les appels : un GET ne doit en coûter aucun.
+  const assertHealthCheck = async (name, call) => {
     requests.length = 0;
-    logs.length = 0;
-    captureLogs();
     const up = await call();
-    releaseLogs();
-    assert(
-      !logs.some((l) => l.includes(SECRET_ROW.Email) || l.includes(SECRET_ROW.Message)),
-      `${name}, GET : aucune donnée dans les logs`
-    );
     assert(up.statusCode === 200 && up.body === '{"success":true}', `${name}, GET → 200, sans donnée`);
-    const [query] = requests;
-    assert(
-      requests.length === 1 && query.method === 'GET' && query.url.includes(tablePath),
-      `${name}, GET : une seule lecture, dans sa table`
-    );
-    assert(
-      /[?&]fields=Id(&|$)/.test(query.url) && query.url.includes('limit=1'),
-      `${name}, GET : lit au plus un numéro`
-    );
-
-    nocoDBRedirects = true;
-    requests.length = 0;
-    captureLogs();
-    const redirected = await call();
-    releaseLogs();
-    nocoDBRedirects = false;
-    assert(
-      redirected.statusCode === 503 && requests.length === 1,
-      `${name}, redirection de NocoDB → 503, sans transmettre le jeton`
-    );
-
-    nocoDBFails = true;
-    logs.length = 0;
-    captureLogs();
-    const down = await call();
-    releaseLogs();
-    nocoDBFails = false;
-    assert(down.statusCode === 503 && down.body === '{"success":false}', `${name}, NocoDB en panne → 503, sans détail`);
-    assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), `${name}, NocoDB en panne : aucune adresse dans les logs`);
+    assert(requests.length === 0, `${name}, GET : aucun appel à NocoDB`);
   };
   releaseLogs();
   console.log('\n🧪 Contact, mode production');
-  await assertHealthCheck('contact', () => contact({ httpMethod: 'GET' }), '/pn7128r4idyluf0/mza30wqm38wsmib');
+  await assertHealthCheck('contact', () => contact({ httpMethod: 'GET' }));
 
   // 2. Contact : le message envoyé ne part pas dans les logs
   logs.length = 0;
@@ -233,7 +194,7 @@ async function run() {
   }
 
   console.log('\n🧪 Newsletter, mode production');
-  await assertHealthCheck('newsletter', () => newsletter({ httpMethod: 'GET' }), '/p41z6qweidro6nu/m6hnpjey4laav0z');
+  await assertHealthCheck('newsletter', () => newsletter({ httpMethod: 'GET' }));
 
   // 4. Newsletter : la requête ne choisit ni la base ni la table
   requests.length = 0;
@@ -410,7 +371,7 @@ async function run() {
   assert(onlyMessage(sheetFailure), 'NocoDB refuse : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet('{illisible')), 'requête illisible : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet(undefined, 'PUT')), 'PUT : la réponse ne contient que le message');
-  await assertHealthCheck('fiches', () => sheet({ httpMethod: 'GET' }), '/base-des-fiches/mur92i1x276ldbg');
+  await assertHealthCheck('fiches', () => sheet({ httpMethod: 'GET' }));
 
   // 8b. Sans jeton NocoDB : un envoi non enregistré n'est jamais confirmé, sauf en développement local
   console.log('\n🧪 Sans jeton NocoDB');

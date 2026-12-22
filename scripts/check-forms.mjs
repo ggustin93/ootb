@@ -1,8 +1,9 @@
 /**
  * Contrôle quotidien des formulaires (.github/workflows/forms-check.yml).
  *
- * Chaque fonction répond à un GET : `{"success":true}` si elle atteint sa table NocoDB. Rien n'est écrit.
- * Non couvert : une colonne renommée ou un jeton sans droit d'écriture dans NocoDB, et Brevo (#59).
+ * Chaque fonction répond à un GET : `{"success":true}` si elle démarre avec son jeton NocoDB.
+ * Aucun appel à NocoDB : ses tables sont lues une fois par semaine par check-nocodb-tables.mjs.
+ * Non couvert : Brevo (#59).
  * Le journal est public : il ne reprend jamais la réponse reçue.
  */
 import { setTimeout } from 'node:timers/promises';

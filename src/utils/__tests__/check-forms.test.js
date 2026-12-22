@@ -59,7 +59,7 @@ for (const [route, label] of [
   [NEWSLETTER, 'Newsletter'],
   [SHEET, 'Fiches'],
 ]) {
-  test(`${label} n'atteint pas NocoDB : le contrôle échoue et le nomme`, async () => {
+  test(`${label} ne répond pas : le contrôle échoue et le nomme`, async () => {
     routes[route] = [down];
     const { code, output } = await runCheck();
     assert.equal(code, 1, output);

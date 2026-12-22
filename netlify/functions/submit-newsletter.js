@@ -235,6 +235,13 @@ export default async (request) => {
         );
       }
 
+      // Brevo d'abord : l'inscription à la liste d'envoi ne dépend pas de NocoDB,
+      // qui peut refuser (plafond d'appels, panne). addContactToBrevoList ne lève pas d'erreur.
+      if (BREVO_API_KEY) {
+        const brevoResult = await addContactToBrevoList(data.email);
+        console.log('📝 Résultat Brevo:', brevoResult);
+      }
+
       // Vérifier si l'email existe déjà
       console.log("🔍 Vérification si l'email existe déjà...");
 
@@ -259,11 +266,6 @@ export default async (request) => {
         if (alreadySubscribed) {
           console.log('ℹ️ Adresse déjà inscrite, ligne inchangée');
 
-          if (BREVO_API_KEY) {
-            const brevoResult = await addContactToBrevoList(data.email);
-            console.log('📝 Résultat Brevo:', brevoResult);
-          }
-
           return subscribedResponse();
         }
 
@@ -278,12 +280,6 @@ export default async (request) => {
         );
 
         console.log('✅ Nouvel abonné créé avec succès, Id:', result?.Id ?? result?.id);
-
-        // Ajouter le contact à la liste Brevo si l'API est configurée
-        if (BREVO_API_KEY) {
-          const brevoResult = await addContactToBrevoList(data.email);
-          console.log('📝 Résultat Brevo:', brevoResult);
-        }
 
         return subscribedResponse();
       } catch (error) {

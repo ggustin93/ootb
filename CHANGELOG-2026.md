@@ -5,6 +5,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.10] — 2026-12-22
+
+### Newsletter
+
+- **Inscription** — Une nouvelle adresse est envoyée à votre liste d'envoi (Brevo) avant d'être notée dans la base de données (NocoDB) : l'inscription ne dépend plus de NocoDB. Vérifié avec le compte Brevo de test ; l'ajout à votre liste reprendra dès que la clé Brevo sera réactivée.
+
+**Fichiers modifiés** : `netlify/functions/`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.9] — 2026-12-22
 
 ### Base de données et formulaires

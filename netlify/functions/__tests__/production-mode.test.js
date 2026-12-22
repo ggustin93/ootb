@@ -318,6 +318,24 @@ async function run() {
     'puis ajouté à la liste si Brevo le connaît déjà'
   );
   assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "refus de Brevo : l'e-mail n'est pas dans les logs");
+  assert(requests[0].url === '/contacts', 'Brevo est appelé avant NocoDB');
+
+  // NocoDB refuse (plafond d'appels, panne) : l'inscription part quand même vers Brevo,
+  // et la réponse 500 fait garder la copie de secours par le formulaire
+  nocoDBFails = true;
+  requests.length = 0;
+  captureLogs();
+  const brevoWithoutNocoDB = await newsletterWithBrevo({
+    httpMethod: 'POST',
+    body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
+  });
+  releaseLogs();
+  nocoDBFails = false;
+  assert(
+    requests.some((r) => r.url === '/contacts'),
+    'NocoDB en panne : le contact est quand même envoyé à Brevo'
+  );
+  assert(brevoWithoutNocoDB.statusCode === 500, 'NocoDB en panne : 500, pour que la copie de secours parte');
 
   // Sans numéro de liste, rien ne part vers une liste choisie au hasard
   process.env.BREVO_API_KEY = 'cle-de-test';

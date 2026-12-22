@@ -441,7 +441,11 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
           },
           body: JSON.stringify(jsonData),
         })
-          .then((response) => response.json())
+          .then((response) => {
+            // Panne du serveur : traitée par le catch, comme une fonction injoignable
+            if (response.status >= 500) throw new Error('Service indisponible');
+            return response.json();
+          })
           .then((result) => {
             // console.log('📄 Données de réponse:', result);
 
@@ -459,8 +463,9 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
             }
           })
           .catch(() => {
-            console.error('❌ Erreur lors de la soumission');
-            showError('Une erreur est survenue lors de la communication avec le serveur.');
+            // Copie de secours : Netlify Forms garde l'inscription si la fonction ne répond pas
+            console.error('❌ Fonction indisponible, envoi via Netlify Forms');
+            form.submit();
           });
       } catch {
         console.error('❌ Erreur lors de la soumission');

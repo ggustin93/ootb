@@ -36,6 +36,9 @@ jobs:
       - name: E2E Playwright (chromium)
         if: matrix.node-version == 22
         run: npx playwright install --with-deps chromium && npx playwright test --project=chromium
+      - name: Édition et sauvegarde dans le CMS (Tina en mode local)
+        if: matrix.node-version == 22
+        run: npx playwright test -c playwright.cms.config.js
       - name: Rapport Playwright
         if: failure() && matrix.node-version == 22
         uses: actions/upload-artifact@v4

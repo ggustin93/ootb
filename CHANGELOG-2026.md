@@ -5,6 +5,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.7] — 2026-12-22
+
+### Contrôles avant chaque mise en ligne
+
+- **Espace d'édition** — Un test automatique modifie une page dans une copie de l'éditeur (TinaCMS en mode local), l'enregistre et vérifie que seul le texte modifié a changé. Vos pages en ligne ne sont pas touchées.
+- **Formulaire des fiches pédagogiques** — Un autre test vérifie qu'en cas de panne, un message s'affiche et le texte saisi reste en place, puis qu'un nouvel envoi aboutit (test de navigateur avec Playwright).
+
+**Fichiers modifiés** : `tests/`, `playwright.cms.config.js`, `.github/workflows/actions.yaml`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.6] — 2026-12-22
 
 ### Maintenance

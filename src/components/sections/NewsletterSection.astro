@@ -450,7 +450,7 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
           .then((result) => {
             // console.log('📄 Données de réponse:', result);
 
-            if (result.success) {
+            if (result?.success) {
               // console.log('✅ Soumission réussie:', result);
 
               // Rediriger directement sans message
@@ -460,7 +460,7 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
               }
             } else {
               console.error('❌ Erreur lors de la soumission');
-              showError(result.message || "Une erreur est survenue lors de l'inscription.");
+              showError(result?.message || "Une erreur est survenue lors de l'inscription.");
             }
           })
           .catch(() => {

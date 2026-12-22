@@ -202,6 +202,7 @@ async function run() {
 
   // 7. Newsletter : l'inscription part vers Brevo, sans adresse dans les logs même si Brevo refuse
   process.env.BREVO_API_KEY = 'cle-de-test';
+  process.env.BREVO_LIST_ID = '3';
   SibApiV3Sdk.ApiClient.instance.basePath = process.env.NOCODB_BASE_URL;
   captureLogs();
   const { handler: newsletterWithBrevo } = await import('../submit-newsletter.js?brevo');
@@ -221,6 +222,26 @@ async function run() {
     'puis ajouté à la liste si Brevo le connaît déjà'
   );
   assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "refus de Brevo : l'e-mail n'est pas dans les logs");
+
+  // Sans numéro de liste, rien ne part vers une liste choisie au hasard
+  process.env.BREVO_API_KEY = 'cle-de-test';
+  delete process.env.BREVO_LIST_ID;
+  captureLogs();
+  const { handler: newsletterWithoutList } = await import('../submit-newsletter.js?sans-liste');
+  requests.length = 0;
+  logs.length = 0;
+  const withoutListPost = await newsletterWithoutList({
+    httpMethod: 'POST',
+    body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
+  });
+  releaseLogs();
+  delete process.env.BREVO_API_KEY;
+  assert(withoutListPost.statusCode === 200, 'sans BREVO_LIST_ID : inscription enregistrée → 200');
+  assert(!requests.some((r) => r.url.startsWith('/contacts')), 'sans BREVO_LIST_ID : rien ne part vers Brevo');
+  assert(
+    logs.some((l) => l.includes('BREVO_LIST_ID manquant')),
+    'sans BREVO_LIST_ID : le journal le signale'
+  );
 
   // 8. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
   console.log('\n🧪 Newsletter, empaquetée comme sur Netlify');

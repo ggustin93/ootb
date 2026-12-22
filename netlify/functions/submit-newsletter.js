@@ -11,7 +11,7 @@ const NOCODB_NEWSLETTER_TABLE_ID = process.env.NOCODB_NEWSLETTER_TABLE_ID || 'm6
 
 // Configuration Brevo
 const BREVO_API_KEY = process.env.BREVO_API_KEY;
-const BREVO_LIST_ID = parseInt(process.env.BREVO_LIST_ID || '2', 10);
+const BREVO_LIST_ID = parseInt(process.env.BREVO_LIST_ID, 10);
 
 console.log('🔄 Fonction Netlify submit-newsletter chargée');
 console.log('📝 Configuration:', {
@@ -102,6 +102,11 @@ function formatDateForNocoDB(date) {
 
 // Ajouter un contact à une liste Brevo
 const addContactToBrevoList = async (email) => {
+  if (!BREVO_LIST_ID) {
+    console.error('❌ BREVO_LIST_ID manquant ou invalide : contact non envoyé à Brevo');
+    return false;
+  }
+
   const api = initBrevoApi();
   if (!api) return false;
 

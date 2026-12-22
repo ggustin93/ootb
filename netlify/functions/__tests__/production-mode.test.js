@@ -1,6 +1,6 @@
 /**
  * Tests des fonctions contact, newsletter et fiches en mode production (jeton présent),
- * face à un faux serveur NocoDB local. Aucune donnée réelle, aucun accès réseau.
+ * face à un serveur local simulant NocoDB et Brevo. Aucune donnée réelle, aucun accès externe.
  *
  * Vérifie que :
  * - un GET répond sans appeler NocoDB ;
@@ -45,21 +45,38 @@ function assert(condition, label) {
   }
 }
 
-// Faux NocoDB : note chaque requête reçue.
+// Les deux services répondent sur la boucle locale, avec des pannes indépendantes.
 const requests = [];
-let nocoDBFails = false;
-const server = http.createServer((req, res) => {
-  const request = { method: req.method, url: decodeURIComponent(req.url), body: '' };
+let nocoDBStatus = 200;
+let brevoStatus = 201;
+const server = http.createServer(async (req, res) => {
+  const request = {
+    method: req.method,
+    url: decodeURIComponent(req.url),
+    body: '',
+    hasBrevoKey: req.headers['api-key'] === 'cle-de-test',
+  };
   requests.push(request);
-  req.on('data', (chunk) => (request.body += chunk));
+  req.setEncoding('utf8');
+  for await (const chunk of req) request.body += chunk;
   res.setHeader('Content-Type', 'application/json');
   if (req.url.startsWith('/contacts')) {
-    // Faux Brevo : le contact existe déjà, puis il est déjà dans la liste.
-    res.statusCode = 400;
-    res.end(JSON.stringify({ code: 'duplicate_parameter', message: `Contact ${VISITOR_EMAIL} already in list` }));
+    res.statusCode = brevoStatus;
+    if (brevoStatus === 401) {
+      res.end(JSON.stringify({ code: 'unauthorized', message: `Clé refusée pour ${VISITOR_EMAIL}` }));
+    } else if (brevoStatus === 400) {
+      res.end(JSON.stringify({ code: 'duplicate_parameter', message: `Contact ${VISITOR_EMAIL} already in list` }));
+    } else {
+      res.end(JSON.stringify({ id: 1 }));
+    }
     return;
   }
-  if (nocoDBFails) {
+  if (nocoDBStatus === 403) {
+    res.statusCode = 403;
+    res.end(JSON.stringify({ error: 'ERR_PLAN_LIMIT_EXCEEDED' }));
+    return;
+  }
+  if (nocoDBStatus === 422) {
     // NocoDB peut citer dans son erreur la valeur qu'il refuse.
     res.statusCode = 422;
     res.end(JSON.stringify({ msg: `Valeur refusée : ${VISITOR_EMAIL}` }));
@@ -84,7 +101,7 @@ const server = http.createServer((req, res) => {
 
 // Capture des logs écrits par les fonctions.
 const logs = [];
-const original = { log: console.log, error: console.error, warn: console.warn };
+const original = { log: console.log, error: console.error, warn: console.warn, info: console.info };
 function captureLogs() {
   for (const level of Object.keys(original)) {
     console[level] = (...args) =>
@@ -277,7 +294,7 @@ async function run() {
   }
 
   // 6d. Contact et newsletter : un refus de NocoDB ne laisse sortir ni détail ni donnée personnelle
-  nocoDBFails = true;
+  nocoDBStatus = 422;
   for (const [name, call] of [
     [
       'contact',
@@ -294,51 +311,85 @@ async function run() {
     assert(Object.keys(JSON.parse(res.body)).sort().join() === 'message,success', `${name} : seulement un message`);
     assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), `${name} : l'e-mail n'est pas dans les logs`);
   }
-  nocoDBFails = false;
+  nocoDBStatus = 200;
 
-  // 7. Newsletter : l'inscription part vers Brevo, sans adresse dans les logs même si Brevo refuse
+  // 7. Une nouvelle inscription à chaque étape. La reprise ne rejoue pas les anciennes demandes.
   process.env.BREVO_API_KEY = 'cle-de-test';
-  process.env.BREVO_LIST_ID = '3';
+  process.env.BREVO_LIST_ID = '814';
   SibApiV3Sdk.ApiClient.instance.basePath = process.env.NOCODB_BASE_URL;
   captureLogs();
   const newsletterWithBrevo = caller((await import('../submit-newsletter.js?brevo')).default);
-  requests.length = 0;
-  logs.length = 0;
-  const brevoPost = await newsletterWithBrevo({
-    httpMethod: 'POST',
-    body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
-  });
   releaseLogs();
-  delete process.env.BREVO_API_KEY;
-  const brevoCalls = requests.filter((r) => r.url.startsWith('/contacts')).map((r) => r.url);
-  assert(brevoPost.statusCode === 200, 'POST avec Brevo → 200');
-  assert(brevoCalls.includes('/contacts'), 'le contact est envoyé à Brevo');
-  assert(
-    brevoCalls.some((u) => u.endsWith('/contacts/add')),
-    'puis ajouté à la liste si Brevo le connaît déjà'
-  );
-  assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "refus de Brevo : l'e-mail n'est pas dans les logs");
-  assert(requests[0].url === '/contacts', 'Brevo est appelé avant NocoDB');
-
-  // NocoDB refuse (plafond d'appels, panne) : l'inscription part quand même vers Brevo,
-  // et la réponse 500 fait garder la copie de secours par le formulaire
-  nocoDBFails = true;
-  requests.length = 0;
-  captureLogs();
-  const brevoWithoutNocoDB = await newsletterWithBrevo({
-    httpMethod: 'POST',
-    body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
-  });
-  releaseLogs();
-  nocoDBFails = false;
-  assert(
-    requests.some((r) => r.url === '/contacts'),
-    'NocoDB en panne : le contact est quand même envoyé à Brevo'
-  );
-  assert(brevoWithoutNocoDB.statusCode === 500, 'NocoDB en panne : 500, pour que la copie de secours parte');
+  for (const [label, brevo, nocoDB] of [
+    ['clé refusée et plafond atteint', 401, 403],
+    ['Brevo seul rétabli', 201, 403],
+    ['NocoDB seul rétabli', 401, 200],
+    ['deux services rétablis', 201, 200],
+    ['contact déjà dans la liste', 400, 200],
+  ]) {
+    brevoStatus = brevo;
+    nocoDBStatus = nocoDB;
+    requests.length = 0;
+    logs.length = 0;
+    captureLogs();
+    const res = await newsletterWithBrevo({
+      httpMethod: 'POST',
+      body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
+    });
+    releaseLogs();
+    const [first] = requests;
+    const creation = JSON.parse(first?.body || '{}');
+    assert(
+      first?.url === '/contacts' &&
+        first.method === 'POST' &&
+        first.hasBrevoKey &&
+        creation.email === VISITOR_EMAIL &&
+        creation.listIds?.length === 1 &&
+        creation.listIds[0] === 814,
+      `${label} — Brevo reçoit en premier l’adresse et la seule liste configurée`
+    );
+    if (brevo === 201) {
+      assert(
+        requests.filter((r) => r.url.startsWith('/contacts')).length === 1,
+        `${label} — aucun second envoi après la création dans Brevo`
+      );
+    }
+    if (brevo === 400) {
+      const add = requests.find((r) => r.url === '/contacts/lists/814/contacts/add');
+      const emails = JSON.parse(add?.body || '{}').emails;
+      assert(add?.method === 'POST' && emails?.length === 1 && emails[0] === VISITOR_EMAIL, 'ajout à la bonne liste');
+    }
+    const db = requests.filter((r) => !r.url.startsWith('/contacts'));
+    const saved = nocoDB === 200;
+    assert(
+      db[0]?.method === 'GET' && db[0].url.includes(`(Email,eq,${VISITOR_EMAIL})`),
+      `${label} — recherche de la même adresse dans NocoDB`
+    );
+    if (saved) {
+      const row = JSON.parse(db[1]?.body || '{}');
+      assert(
+        db.length === 2 &&
+          db[1].method === 'POST' &&
+          row.Email === VISITOR_EMAIL &&
+          row['Politique de confidentialité acceptée'] === true,
+        `${label} — une seule inscription NocoDB avec son consentement`
+      );
+    } else {
+      assert(db.length === 1, `${label} — aucune écriture après le refus de lecture`);
+    }
+    assert(
+      res.statusCode === (saved ? 200 : 500) && JSON.parse(res.body).success === saved,
+      `${label} — ${saved ? 'enregistrement confirmé' : '500 pour déclencher la copie de secours'}`
+    );
+    assert(
+      ![VISITOR_EMAIL, 'cle-de-test', 'jeton-de-test'].some(
+        (value) => res.body.includes(value) || logs.some((line) => line.includes(value))
+      ),
+      `${label} — aucune adresse ou clé dans les journaux et la réponse`
+    );
+  }
 
   // Sans numéro de liste, rien ne part vers une liste choisie au hasard
-  process.env.BREVO_API_KEY = 'cle-de-test';
   delete process.env.BREVO_LIST_ID;
   captureLogs();
   const newsletterWithoutList = caller((await import('../submit-newsletter.js?sans-liste')).default);
@@ -380,9 +431,9 @@ async function run() {
     email: VISITOR_EMAIL,
   });
   assert((await postSheet(validSheet)).statusCode === 200, 'fiche valide → 200');
-  nocoDBFails = true;
+  nocoDBStatus = 422;
   const sheetFailure = await postSheet(validSheet);
-  nocoDBFails = false;
+  nocoDBStatus = 200;
   assert(sheetFailure.statusCode === 500, 'NocoDB refuse → 500');
   assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "NocoDB refuse : l'e-mail n'est pas dans les logs");
   const onlyMessage = (res) => Object.keys(JSON.parse(res.body)).sort().join() === 'message,success';

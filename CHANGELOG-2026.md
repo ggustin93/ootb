@@ -57,8 +57,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Formulaires du site
 
-- **L'inscription à la newsletter est rétablie** — Le formulaire enregistre de nouveau chaque adresse dans la table des abonnés. C'est vérifié sur le site, avec une inscription de test retirée ensuite.
-- **Inviter vos visiteurs à s'inscrire** — Les inscriptions tentées pendant l'interruption n'ont pas été enregistrées. Pour ne perdre personne, je vous propose un rappel sur le site et sur vos réseaux. Je prépare le texte et l'annonce si vous le souhaitez.
+- **L'inscription à la newsletter est rétablie** — Le formulaire enregistre de nouveau chaque adresse dans la table des abonnés. C'est vérifié sur le site, avec une inscription de test retirée ensuite. Les inscriptions tentées pendant l'interruption n'ont pas été enregistrées.
 - **Formulaires de contact et de newsletter mieux protégés** — Ils n'acceptent plus que l'envoi du formulaire lui-même. Pour la newsletter, l'adresse est aussi vérifiée, et le site donne la même réponse qu'elle soit nouvelle ou déjà inscrite.
 - **Une personne déjà abonnée garde sa fiche** — Si elle se réinscrit, aucun doublon n'est créé et sa date d'inscription d'origine est conservée.
 - **Contrôles automatiques** — De nouveaux tests vérifient ces deux formulaires avant chaque mise en ligne.

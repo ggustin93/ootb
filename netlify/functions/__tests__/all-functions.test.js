@@ -17,6 +17,9 @@ import newsletterFunction from '../submit-newsletter.js';
 import { caller } from './call-function.js';
 import { handler as mediaHandler } from '../cloudinary-media.mjs';
 
+// Sans jeton NocoDB, les fonctions ne simulent un envoi qu'en développement local (`netlify dev`).
+process.env.CONTEXT = 'dev';
+
 const contactHandler = caller(contactFunction);
 const newsletterHandler = caller(newsletterFunction);
 

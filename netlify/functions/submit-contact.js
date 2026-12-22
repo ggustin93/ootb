@@ -93,8 +93,8 @@ export default async (request) => {
     console.log('🔄 Requête POST reçue à /api/submit-contact');
 
     try {
-      // Vérifier si nous sommes en mode test
-      const isTestMode = !NOCODB_API_TOKEN || NOCODB_API_TOKEN.trim() === '';
+      // Simulation permise seulement en local : `netlify dev` fournit CONTEXT="dev"
+      const isTestMode = !NOCODB_API_TOKEN && process.env.CONTEXT === 'dev';
       console.log(`🔍 Mode détecté: ${isTestMode ? 'TEST' : 'PRODUCTION'}`);
 
       const body = await request.text();

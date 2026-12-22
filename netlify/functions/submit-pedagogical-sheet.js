@@ -110,8 +110,8 @@ export const handler = async (event) => {
   }
 
   try {
-    // Vérifier si nous sommes en mode test (pour le développement)
-    const isTestMode = !NOCODB_API_TOKEN || NOCODB_API_TOKEN.trim() === '';
+    // Simulation permise seulement en local : `netlify dev` fournit CONTEXT="dev"
+    const isTestMode = !NOCODB_API_TOKEN && process.env.CONTEXT === 'dev';
 
     // Récupérer les données du formulaire (en JSON)
     const data = JSON.parse(event.body);

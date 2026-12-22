@@ -196,8 +196,8 @@ export default async (request) => {
         'Politique de confidentialité acceptée': true,
       };
 
-      // Vérifier si le token API est disponible
-      if (!NOCODB_API_TOKEN) {
+      // Simulation permise seulement en local : `netlify dev` fournit CONTEXT="dev"
+      if (!NOCODB_API_TOKEN && process.env.CONTEXT === 'dev') {
         console.log('⚠️ Mode TEST détecté (pas de token API)');
 
         // Simuler un délai de traitement

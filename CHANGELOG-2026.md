@@ -9,7 +9,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Newsletter : une copie de secours
 
-- **Les inscriptions sont gardées même en cas de panne** — Si l'enregistrement habituel ne répond pas, le formulaire envoie l'inscription à l'hébergeur du site (Netlify Forms), qui la conserve. Je peux ensuite l'ajouter à votre liste.
+- **Un second chemin en cas de panne** — Si l'enregistrement habituel ne répond pas, le formulaire transmet l'inscription à l'hébergeur du site (Netlify Forms). Je peux l'y retrouver et l'ajouter à votre liste, sans doublon. Si ce second envoi échoue aussi, le visiteur voit un message et peut réessayer.
 - **Rien ne change pour vos visiteurs** — Le formulaire et la page de remerciement restent les mêmes.
 
 ### Journal des interventions

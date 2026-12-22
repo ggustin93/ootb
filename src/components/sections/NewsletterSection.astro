@@ -444,7 +444,8 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
           .then((response) => {
             // Panne du serveur : traitée par le catch, comme une fonction injoignable
             if (response.status >= 500) throw new Error('Service indisponible');
-            return response.json();
+            // Refus sans JSON (429 de l'hébergeur, par exemple) : message d'erreur, pas de copie de secours
+            return response.json().catch(() => ({ success: false }));
           })
           .then((result) => {
             // console.log('📄 Données de réponse:', result);
@@ -463,9 +464,21 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
             }
           })
           .catch(() => {
-            // Copie de secours : Netlify Forms garde l'inscription si la fonction ne répond pas
+            // Copie de secours dans Netlify Forms, avec les données déjà validées (accord compris)
             console.error('❌ Fonction indisponible, envoi via Netlify Forms');
-            form.submit();
+            const redirectUrl = form.getAttribute('action');
+            fetch(redirectUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: new URLSearchParams(formData).toString(),
+            })
+              .then((response) => {
+                if (!response.ok) throw new Error('Netlify Forms indisponible');
+                window.location.href = redirectUrl;
+              })
+              .catch(() => {
+                showError('Une erreur est survenue lors de la communication avec le serveur.');
+              });
           });
       } catch {
         console.error('❌ Erreur lors de la soumission');

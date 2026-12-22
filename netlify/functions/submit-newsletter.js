@@ -167,12 +167,12 @@ export default async (request) => {
       const data = await request.json();
 
       // Vérifier si les données essentielles sont présentes
-      if (typeof data.email !== 'string' || !EMAIL_PATTERN.test(data.email)) {
+      if (typeof data?.email !== 'string' || !EMAIL_PATTERN.test(data.email)) {
         console.error('❌ Données invalides: email manquant ou invalide');
         return Response.json(
           {
             success: false,
-            message: "L'adresse email est requise",
+            message: 'Votre adresse e-mail semble incorrecte : vérifiez-la et réessayez.',
           },
           { status: 400 }
         );

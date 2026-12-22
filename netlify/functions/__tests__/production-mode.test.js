@@ -1,5 +1,5 @@
 /**
- * Tests des fonctions contact et newsletter en mode production (jeton présent),
+ * Tests des fonctions contact, newsletter et fiches en mode production (jeton présent),
  * face à un faux serveur NocoDB local. Aucune donnée réelle, aucun accès réseau.
  *
  * Vérifie que :
@@ -49,8 +49,9 @@ function assert(condition, label) {
 const requests = [];
 let nocoDBFails = false;
 const server = http.createServer((req, res) => {
-  requests.push({ method: req.method, url: decodeURIComponent(req.url) });
-  req.resume();
+  const request = { method: req.method, url: decodeURIComponent(req.url), body: '' };
+  requests.push(request);
+  req.on('data', (chunk) => (request.body += chunk));
   res.setHeader('Content-Type', 'application/json');
   if (req.url.startsWith('/contacts')) {
     // Faux Brevo : le contact existe déjà, puis il est déjà dans la liste.
@@ -160,12 +161,25 @@ async function run() {
     );
   assert((await postContact({})).status === 200, 'message de 3 mots accepté');
   assertRefused(await postContact({ message: '  Bonjour   merci ' }), /3 mots/, 'message de 2 mots');
-  for (const email of [undefined, '', 'visiteuse', 'visiteuse@example', { a: 1 }]) {
+  for (const email of [
+    undefined,
+    '',
+    'visiteuse',
+    'visiteuse@example',
+    'a@example..com',
+    'a,b@example.com',
+    { a: 1 },
+  ]) {
     assertRefused(await postContact({ email }), /adresse e-mail/, `adresse ${JSON.stringify(email)}`);
   }
   const longMessage = (length) => 'mot '.repeat(length / 4 - 1) + 'mots';
   assert((await postContact({ message: longMessage(5000) })).status === 200, 'message de 5 000 caractères accepté');
   assertRefused(await postContact({ message: longMessage(5004) }), /5 000 caractères/, 'message de 5 004 caractères');
+  await postContact({ message: `un deux trois${' '.repeat(10_000)}` });
+  assert(
+    JSON.parse(requests[0].body).Message === 'un deux trois',
+    'les espaces autour du message ne sont pas enregistrés'
+  );
   assertRefused(await postContact({ subject: 'é'.repeat(10 * 1024) }), /trop volumineux/, 'requête de plus de 20 Ko');
   for (const body of ['Texte hors JSON', 'null', '[]', undefined]) {
     captureLogs();
@@ -259,6 +273,35 @@ async function run() {
     );
   }
 
+  // 6c. Newsletter : une requête sans contenu et une adresse incorrecte reçoivent un message juste
+  for (const body of ['null', JSON.stringify({ email: 'a&b@example.com', privacyAccepted: true })]) {
+    captureLogs();
+    requests.length = 0;
+    const res = await newsletter({ httpMethod: 'POST', body });
+    releaseLogs();
+    assertRefused({ status: res.statusCode, body: JSON.parse(res.body), rows: requests.length }, /incorrecte/, body);
+  }
+
+  // 6d. Contact et newsletter : un refus de NocoDB ne laisse sortir ni détail ni donnée personnelle
+  nocoDBFails = true;
+  for (const [name, call] of [
+    [
+      'contact',
+      () =>
+        contact({ httpMethod: 'POST', body: JSON.stringify({ email: VISITOR_EMAIL, message: 'Un message inventé' }) }),
+    ],
+    ['newsletter', () => postNews(VISITOR_EMAIL)],
+  ]) {
+    logs.length = 0;
+    captureLogs();
+    const res = await call();
+    releaseLogs();
+    assert(res.statusCode === 500, `${name}, NocoDB refuse → 500`);
+    assert(Object.keys(JSON.parse(res.body)).sort().join() === 'message,success', `${name} : seulement un message`);
+    assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), `${name} : l'e-mail n'est pas dans les logs`);
+  }
+  nocoDBFails = false;
+
   // 7. Newsletter : l'inscription part vers Brevo, sans adresse dans les logs même si Brevo refuse
   process.env.BREVO_API_KEY = 'cle-de-test';
   process.env.BREVO_LIST_ID = '3';
@@ -334,6 +377,20 @@ async function run() {
   assert(onlyMessage(sheetFailure), 'NocoDB refuse : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet('{illisible')), 'requête illisible : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet(undefined, 'GET')), 'GET : la réponse ne contient que le message');
+
+  // 8b. Connexion : l'adresse de redirection vient de la requête, elle ne va pas dans les logs
+  process.env.SUPABASE_URL = process.env.NOCODB_BASE_URL;
+  process.env.SUPABASE_ANON_KEY = 'cle-de-test';
+  logs.length = 0;
+  captureLogs();
+  const { handler: login } = await import('../login.js');
+  await login({
+    httpMethod: 'POST',
+    headers: {},
+    body: JSON.stringify({ email: VISITOR_EMAIL, redirectTo: `/dashboard?u=${VISITOR_EMAIL}` }),
+  });
+  releaseLogs();
+  assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "connexion : l'e-mail n'est pas dans les logs");
 
   // 9. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
   console.log('\n🧪 Newsletter, empaquetée comme sur Netlify');

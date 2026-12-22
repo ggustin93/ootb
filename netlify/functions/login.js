@@ -32,7 +32,6 @@ export const handler = async (event) => {
     console.log('📝 API Login : Données reçues', {
       hasEmail: !!email,
       hasPassword: !!password,
-      redirectTo,
     });
 
     // Vérifier que les données sont présentes
@@ -62,10 +61,6 @@ export const handler = async (event) => {
 
     console.log('✅ API Login : Connexion réussie');
 
-    // Nous utilisons directement le redirectTo sans modification
-    let finalRedirectUrl = redirectTo;
-    console.log('🔄 API Login : Redirection vers', finalRedirectUrl);
-
     // Définir les cookies pour l'authentification
     // Utiliser des jetons plus courts pour éviter les problèmes de troncature
     const accessToken = data.session.access_token;
@@ -82,7 +77,7 @@ export const handler = async (event) => {
     return {
       statusCode: 302,
       headers: {
-        Location: finalRedirectUrl,
+        Location: redirectTo,
         'Set-Cookie': cookieString,
         'Cache-Control': 'no-cache, no-store, must-revalidate',
         Pragma: 'no-cache',

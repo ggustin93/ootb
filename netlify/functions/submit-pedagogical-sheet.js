@@ -31,7 +31,6 @@ const initNocoDBApi = () => {
 
 // ─── Garde anti-spam ───────────────────────────────────────────────
 const MAX_BODY_BYTES = 20 * 1024;
-// Même regex permissive que submit-newsletter
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // Miroir des valeurs "Public cible" de ProjectSubmissionForm.astro
 const DESTINATAIRES = [

@@ -78,7 +78,7 @@ test.describe('Newsletter sign-up', () => {
       answer(400, 'application/json', JSON.stringify({ success: false, message: REFUSAL })),
       REFUSAL,
     ],
-    ['429 in plain text', answer(429, 'text/plain', 'Too many requests'), 'Une erreur est survenue'],
+    ['429 in plain text', answer(429, 'text/plain', 'Too many requests'), 'Réessayez dans une minute'],
     ['400 with a null body', answer(400, 'application/json', 'null'), 'Une erreur est survenue'],
   ]) {
     test(`a refusal shows an error and skips the backup: ${name}`, async ({ page }) => {

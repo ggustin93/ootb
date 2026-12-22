@@ -444,7 +444,11 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
           .then((response) => {
             // Panne du serveur : traitée par le catch, comme une fonction injoignable
             if (response.status >= 500) throw new Error('Service indisponible');
-            // Refus sans JSON (429 de l'hébergeur, par exemple) : message d'erreur, pas de copie de secours
+            // Limite d'envois de l'hébergeur : sa réponse n'est pas toujours du JSON
+            if (response.status === 429) {
+              return { message: 'Vous avez fait plusieurs envois en peu de temps. Réessayez dans une minute.' };
+            }
+            // Refus sans JSON : message d'erreur, pas de copie de secours
             return response.json().catch(() => ({ success: false }));
           })
           .then((result) => {

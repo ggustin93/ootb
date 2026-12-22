@@ -44,7 +44,7 @@ const initNocoDBApi = () => {
 };
 
 const MAX_BODY_BYTES = 20 * 1024;
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_REGEX = /^[^\s@,;]+@[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u;
 const MIN_MESSAGE_WORDS = 3;
 const MAX_MESSAGE_LENGTH = 5000;
 
@@ -112,8 +112,8 @@ export default async (request) => {
       // Formater les données pour NocoDB selon la structure réelle de la table
       const formattedData = {
         Objet: data.subject || 'Contact depuis le site web',
-        Message: data.message,
-        Auteur: data.email,
+        Message: text(data.message),
+        Auteur: text(data.email),
         Statut: 'En attente de réponse',
       };
 

@@ -91,7 +91,7 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
               method="POST"
               data-netlify="true"
               name="contact"
-              action="/merci-contact"
+              action="/merci-contact/"
               netlify-honeypot="bot-field"
             >
               <input type="hidden" name="form-name" value="contact" />
@@ -181,7 +181,11 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
               </div>
 
               <!-- Message de statut -->
-              <div id="formStatus" class="my-4 p-4 rounded-xl text-center hidden transition-all duration-300 transform">
+              <div
+                id="formStatus"
+                role="alert"
+                class="my-4 p-4 rounded-xl text-center hidden transition-all duration-300 transform"
+              >
                 <div class="flex items-center justify-center gap-3">
                   <span id="statusIcon" class="text-2xl"></span>
                   <span id="statusMessage" class="text-lg font-medium"></span>
@@ -482,7 +486,7 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
     }
 
     // Gestion de la soumission du formulaire
-    function handleSubmit() {
+    async function handleSubmit() {
       // console.log('🔄 Fonction handleSubmit appelée');
 
       // console.log('🔍 Validation du formulaire...');
@@ -522,48 +526,45 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
           message: formData.get('message'),
         };
 
-        // Soumettre à l'API personnalisée
-        // console.log('🚀 Soumission du formulaire à l\'API...');
-        // console.log('📝 Données envoyées:', jsonData);
-
-        // Envoyer les données à l'endpoint API sécurisé
-        fetch('/api/submit-contact', {
+        const response = await fetch('/api/submit-contact', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify(jsonData),
-        })
-          .then((response) => {
-            // console.log('📥 Réponse reçue:', response);
-            // Panne du serveur : traitée par le catch, comme une fonction injoignable
-            if (response.status >= 500) throw new Error('Service indisponible');
-            // Limite d'envois de l'hébergeur : sa réponse n'est pas toujours du JSON
-            if (response.status === 429) {
-              return { message: 'Vous avez fait plusieurs envois en peu de temps. Réessayez dans une minute.' };
-            }
-            // Refus sans JSON : message d'erreur, pas de copie de secours
-            return response.json().catch(() => ({}));
-          })
-          .then((result) => {
-            // console.log('📄 Données de réponse:', result);
+        }).catch(() => null);
 
-            if (result?.success) {
-              // console.log('✅ Soumission réussie:', result);
+        // Respecter les refus, même si l'hébergeur ne renvoie pas de JSON.
+        if (response && response.status < 500) {
+          if (response.status === 429) {
+            showError('Vous avez fait plusieurs envois en peu de temps. Réessayez dans une minute.');
+            return;
+          }
+          const result = await response.json().catch(() => null);
+          if (!response.ok || !result?.success) {
+            showError(result?.message || 'Une erreur est survenue lors de la soumission du formulaire.');
+            return;
+          }
+        }
 
-              // Après le succès de l'API, soumettre le formulaire natif à Netlify
-              form.submit();
-            } else {
-              console.error("❌ Erreur lors de la soumission à l'API");
-              showError(result?.message || 'Une erreur est survenue lors de la soumission du formulaire.');
-            }
-          })
-          .catch(() => {
-            // En cas d'erreur avec l'API, soumettre quand même à Netlify
-            console.error("❌ Erreur lors de la soumission à l'API");
-            console.log('📋 Tentative de soumission via Netlify Forms');
-            form.submit();
+        // Netlify prévient l'équipe même après un succès et conserve le message en cas de panne.
+        // Réutiliser les champs validés avant l'appel, même si le formulaire a changé depuis.
+        try {
+          const backup = await fetch(form.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams(formData).toString(),
           });
+          if (!backup.ok) throw new Error('Netlify Forms indisponible');
+        } catch {
+          showError(
+            response?.ok
+              ? 'Votre message a déjà été enregistré, mais nous n’avons pas pu prévenir l’équipe. Inutile de le renvoyer.'
+              : 'Envoi non confirmé. Votre texte est conservé sur cette page. Réessayez dans quelques minutes.'
+          );
+          return;
+        }
+        window.location.href = form.action;
       } catch {
         console.error('❌ Erreur lors de la soumission');
         showError('Une erreur est survenue lors de la communication avec le serveur. Veuillez réessayer plus tard.');

@@ -51,10 +51,10 @@ async function mockEndpoints(page, { api, backup = backupAccepts }) {
 }
 
 /** Fills the form with two choices per group, sends it and returns the labels chosen. */
-async function submitSheet(page) {
+async function submitSheet(page, fields = FIELDS) {
   await page.goto(PAGE);
   const form = page.locator('#pedagogical-sheet-form');
-  for (const [name, value] of Object.entries(FIELDS)) await form.locator(`[name="${name}"]`).fill(value);
+  for (const [name, value] of Object.entries(fields)) await form.locator(`[name="${name}"]`).fill(value);
   const chosen = {};
   for (const [key, name] of [
     ['types', 'Type enseignement'],
@@ -72,16 +72,54 @@ async function submitSheet(page) {
 }
 
 /** The visitor stays on the page, reads a message, keeps the text and can try again. */
-async function expectError(page, message) {
+async function expectError(page, message, fields = FIELDS) {
   const form = page.locator('#pedagogical-sheet-form');
   await expect(form.locator('#statusMessage')).toBeVisible();
   await expect(form.locator('#statusMessage')).toContainText(message);
   await expect(form.locator('#submit-button')).toBeEnabled();
   await expect(page).toHaveURL(PAGE);
-  for (const [name, value] of Object.entries(FIELDS)) await expect(form.locator(`[name="${name}"]`)).toHaveValue(value);
+  for (const [name, value] of Object.entries(fields)) await expect(form.locator(`[name="${name}"]`)).toHaveValue(value);
 }
 
 test.describe('Pedagogical sheet submission', () => {
+  for (const [name, value] of [
+    ['Title', 'Test '],
+    ['nom', '  '],
+    ['email', 'enseignant@ecole'],
+  ]) {
+    test(`silently rejected ${name} is flagged before submission and can be corrected`, async ({ page }) => {
+      const received = await mockEndpoints(page, { api: saved });
+      await submitSheet(page, { ...FIELDS, [name]: value });
+      const form = page.locator('#pedagogical-sheet-form');
+      await expect(form.locator(`[name="${name}"]:invalid`)).toBeVisible();
+      await expect(form.locator('[name="Description"]')).toHaveValue(FIELDS.Description);
+      expect(received).toEqual({ api: [], backup: [] });
+
+      await form.locator(`[name="${name}"]`).fill(FIELDS[name]);
+      await form.locator('#submit-button').click();
+      await expect(page).toHaveURL(THANK_YOU);
+      expect(received.api).toHaveLength(1);
+      expect(received.api[0]).toMatchObject(FIELDS);
+    });
+  }
+
+  test('a sheet exceeding 20 KiB in UTF-8 keeps all text and can be shortened and retried', async ({ page }) => {
+    const received = await mockEndpoints(page, { api: badGateway });
+    // Fewer than 20,480 characters but more than 20,480 bytes.
+    const fields = { ...FIELDS, Description: 'Été à vélo. '.repeat(1400) };
+    await submitSheet(page, fields);
+    await expectError(page, 'trop volumineuse', fields);
+    expect(received).toEqual({ api: [], backup: [] });
+
+    const form = page.locator('#pedagogical-sheet-form');
+    await form.locator('[name="Description"]').fill(FIELDS.Description);
+    await form.locator('#submit-button').click();
+    await expect(page).toHaveURL(THANK_YOU);
+    expect(received.api).toHaveLength(1);
+    expect(received.backup).toHaveLength(1);
+    expect(received.backup[0].fields).toMatchObject(FIELDS);
+  });
+
   test('a saved sheet leads to the thank-you page, without a backup copy', async ({ page }) => {
     const received = await mockEndpoints(page, { api: saved });
     const chosen = await submitSheet(page);

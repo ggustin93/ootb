@@ -86,6 +86,8 @@ const publicCible = [
           type="email"
           id="email"
           name="email"
+          pattern=".+@.+[.].+"
+          title="Indiquez une adresse complète avec un point dans le nom de domaine."
           required
           class="w-full p-4 border border-pink-200 rounded-lg focus:ring-2 focus:ring-pink-400 focus:border-pink-400 transition-all"
           placeholder="Email"
@@ -302,6 +304,7 @@ const publicCible = [
   <!-- Message de statut - Uniquement pour les erreurs -->
   <div
     id="formStatus"
+    role="alert"
     class="my-6 p-6 rounded-xl text-center hidden transition-all duration-300 transform bg-rose-50 text-rose-700 border border-rose-200"
   >
     <div class="flex items-center justify-center gap-3">
@@ -578,16 +581,22 @@ const publicCible = [
     });
 
     // Validation des champs texte
-    const requiredInputs = document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+    const requiredInputs = formElement.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
       'input[required], textarea[required]'
     );
 
-    // Miroir de la règle serveur (isSpam) : au moins 3 mots, sinon la fiche serait rejetée silencieusement
+    // submit-pedagogical-sheet.js rejette silencieusement les textes trop courts après trim().
     const MIN_WORDS_FIELDS = ['Description', 'Objectifs'];
-    function checkWordCount(input: HTMLInputElement | HTMLTextAreaElement) {
-      if (!MIN_WORDS_FIELDS.includes(input.name)) return;
-      const words = input.value.trim().split(/\s+/).filter(Boolean).length;
-      input.setCustomValidity(input.value.trim() && words < 3 ? 'Veuillez écrire au moins 3 mots.' : '');
+    function checkRequiredText(input: HTMLInputElement | HTMLTextAreaElement) {
+      const text = input.value.trim();
+      input.setCustomValidity('');
+      if (input.value && text.length < input.minLength) {
+        input.setCustomValidity(
+          `Veuillez saisir au moins ${input.minLength} caractères sans compter les espaces au début et à la fin.`
+        );
+      } else if (text && MIN_WORDS_FIELDS.includes(input.name) && text.split(/\s+/).length < 3) {
+        input.setCustomValidity('Veuillez écrire au moins 3 mots.');
+      }
     }
 
     requiredInputs.forEach((input) => {
@@ -599,7 +608,7 @@ const publicCible = [
       });
 
       input.addEventListener('input', () => {
-        checkWordCount(input);
+        checkRequiredText(input);
         if (input.validity.valid) {
           toggleErrorMessage(errorMessage, false);
         }
@@ -683,7 +692,7 @@ const publicCible = [
 
       // Les champs requis vides sont aussi invalides : le serveur les rejetterait sans prévenir
       requiredInputs.forEach((input) => {
-        checkWordCount(input);
+        checkRequiredText(input);
         if (!input.validity.valid) {
           const errorMessage = input.nextElementSibling;
           toggleErrorMessage(errorMessage, true);
@@ -751,8 +760,15 @@ const publicCible = [
           website: formData.get('website') || '', // champ piège anti-spam
         };
 
-        // console.log('🚀 Soumission du formulaire à l\'API...');
-        // console.log('📝 Données envoyées:', jsonData);
+        // La fonction mesure le corps JSON reçu en octets, même pour les caractères accentués.
+        const requestBody = JSON.stringify(jsonData);
+        const MAX_BODY_BYTES = 20 * 1024;
+        if (new TextEncoder().encode(requestBody).byteLength > MAX_BODY_BYTES) {
+          showError(
+            'Votre fiche est trop volumineuse pour être envoyée. Votre texte est conservé sur cette page. Raccourcissez-le puis réessayez.'
+          );
+          return;
+        }
 
         // Détection du mode local
         const isLocalDevelopment = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
@@ -788,7 +804,7 @@ const publicCible = [
             headers: {
               'Content-Type': 'application/json',
             },
-            body: JSON.stringify(jsonData),
+            body: requestBody,
           });
 
           // Panne du serveur : traitée par le catch, comme une fonction injoignable

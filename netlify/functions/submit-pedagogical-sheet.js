@@ -1,4 +1,5 @@
 import { Api } from 'nocodb-sdk';
+import { tableAnswers } from '../lib/table-answers.js';
 
 // Configuration NocoDB - sécurisée car exécutée côté serveur uniquement
 const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://app.nocodb.com';
@@ -89,6 +90,15 @@ const getHeader = (headers, name) =>
   Object.entries(headers || {}).find(([key]) => key.toLowerCase() === name)?.[1] || '';
 
 export const handler = async (event) => {
+  if (event.httpMethod === 'GET') {
+    const success = await tableAnswers(initNocoDBApi(), NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_TABLE_ID);
+    return {
+      statusCode: success ? 200 : 503,
+      body: JSON.stringify({ success }),
+      headers: { 'Content-Type': 'application/json' },
+    };
+  }
+
   // Vérifier si c'est une requête POST
   if (event.httpMethod !== 'POST') {
     return {

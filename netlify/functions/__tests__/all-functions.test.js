@@ -125,8 +125,8 @@ async function testPedagogicalSheet() {
   assert(body.isTestMode === true, 'isTestMode=true (pas de token)');
 
   // 2b. Méthode invalide
-  const r405 = await pedagogicalHandler({ httpMethod: 'GET' });
-  assert(r405.statusCode === 405, 'GET → 405');
+  const r405 = await pedagogicalHandler({ httpMethod: 'PUT' });
+  assert(r405.statusCode === 405, 'PUT → 405');
 
   // 2c. JSON invalide
   const r500 = await pedagogicalHandler({ httpMethod: 'POST', headers: JSON_HEADERS, body: '{bad' });
@@ -260,7 +260,7 @@ async function testContactForm() {
 
   // 3b. GET → refusé (la fonction ne sert qu'à recevoir le formulaire)
   const resGet = await contactHandler({ httpMethod: 'GET' });
-  assert(resGet.statusCode === 405, 'GET → 405');
+  assert(resGet.statusCode === 503, 'GET sans jeton → 503');
 
   // 3c. Méthode invalide
   const r405 = await contactHandler({ httpMethod: 'DELETE' });
@@ -302,9 +302,8 @@ async function testNewsletter() {
   // 4c. GET → refusé (la fonction ne sert qu'à recevoir le formulaire)
   const resGet = await newsletterHandler({
     httpMethod: 'GET',
-    rawUrl: 'https://example.com/api/submit-newsletter',
   });
-  assert(resGet.statusCode === 405, 'GET → 405');
+  assert(resGet.statusCode === 503, 'GET sans jeton → 503');
 
   // 4d. Méthode invalide
   const r405 = await newsletterHandler({ httpMethod: 'PUT' });

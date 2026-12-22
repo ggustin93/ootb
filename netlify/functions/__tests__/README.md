@@ -18,13 +18,13 @@ node netlify/functions/__tests__/e2e-submit-newsletter.js
 
 ## Test Files
 
-| File                              | Type | Token   | Scope                                                                                                                                                                                                                                                                                                                                    |
-| --------------------------------- | ---- | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `all-functions.test.js`           | Unit | No      | **Les 3 fonctions** : pedagogical-sheet (dont anti-spam), contact, newsletter (76 tests)                                                                                                                                                                                                                                                 |
-| `production-mode.test.js`         | Unit | No      | Les 3 fonctions en mode production face à un faux NocoDB local : règles de validation, limite d'envois déclarée, aucune confirmation sans jeton NocoDB hors développement local, erreurs sans détail technique, GET refusé, base et table fixées côté serveur, pas de données personnelles dans les logs, chargement une fois empaquetée |
-| `e2e-submit-pedagogical-sheet.js` | E2E  | **Yes** | Fiche pédagogique : round-trip NocoDB API, vérification, cleanup                                                                                                                                                                                                                                                                         |
-| `e2e-submit-contact.js`           | E2E  | **Yes** | Contact : round-trip NocoDB API, vérification, cleanup                                                                                                                                                                                                                                                                                   |
-| `e2e-submit-newsletter.js`        | E2E  | **Yes** | Newsletter : round-trip NocoDB API, gestion doublons, cleanup                                                                                                                                                                                                                                                                            |
+| File                              | Type | Token   | Scope                                                                                                                                                                                                                                                                                                                                                         |
+| --------------------------------- | ---- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `all-functions.test.js`           | Unit | No      | **Les 3 fonctions** : pedagogical-sheet (dont anti-spam), contact, newsletter (76 tests)                                                                                                                                                                                                                                                                      |
+| `production-mode.test.js`         | Unit | No      | Les 3 fonctions en mode production face à un faux NocoDB local : règles de validation, limite d'envois déclarée, aucune confirmation sans jeton NocoDB hors développement local, erreurs sans détail technique, GET limité à l'état de la table, base et table fixées côté serveur, pas de données personnelles dans les logs, chargement une fois empaquetée |
+| `e2e-submit-pedagogical-sheet.js` | E2E  | **Yes** | Fiche pédagogique : round-trip NocoDB API, vérification, cleanup                                                                                                                                                                                                                                                                                              |
+| `e2e-submit-contact.js`           | E2E  | **Yes** | Contact : round-trip NocoDB API, vérification, cleanup                                                                                                                                                                                                                                                                                                        |
+| `e2e-submit-newsletter.js`        | E2E  | **Yes** | Newsletter : round-trip NocoDB API, gestion doublons, cleanup                                                                                                                                                                                                                                                                                                 |
 
 ## Unit Tests (`all-functions.test.js`)
 
@@ -38,7 +38,7 @@ node netlify/functions/__tests__/e2e-submit-newsletter.js
 ### submit-pedagogical-sheet
 
 3. POST mode test (sans token, `CONTEXT=dev`) → 200, `isTestMode=true`
-4. Méthode GET → 405
+4. Méthode PUT → 405 ; GET = contrôle quotidien (`scripts/check-forms.mjs`)
 5. JSON invalide → 500 avec message user-friendly
 6. Formatage : arrays stringifiés, pas de `undefined`, mapping 17 champs client ↔ serveur
 
@@ -57,7 +57,7 @@ Un rejet renvoie le **même 200 de succès** qu'un vrai envoi (`isTestMode: fals
 ### submit-contact
 
 7. POST mode test → 200
-8. GET → 405
+8. GET sans jeton → 503
 9. DELETE → 405
 10. JSON invalide → 400
 11. Formatage : `subject→Objet`, `email→Auteur`, `message→Message`
@@ -67,7 +67,7 @@ Un rejet renvoie le **même 200 de succès** qu'un vrai envoi (`isTestMode: fals
 
 13. POST mode test → 200, `mode=test`
 14. POST sans email → 400 (validation)
-15. GET → 405
+15. GET sans jeton → 503
 16. PUT → 405
 17. Formatage : `email→Email`, `source→Source`, `privacyAccepted→Politique acceptée`
 

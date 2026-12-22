@@ -1,0 +1,23 @@
+# Contrôle quotidien des formulaires : contact, newsletter et fiches atteignent-ils NocoDB ?
+# Échoue (→ e-mail GitHub) si l'un d'eux ne répond pas, après un second essai. N'écrit rien, n'utilise aucun secret.
+# Même limite que ssl-check.yml : GitHub désactive les workflows programmés après 60 j sans activité.
+name: Forms check
+
+on:
+  schedule:
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-forms.mjs

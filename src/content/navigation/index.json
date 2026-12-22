@@ -184,7 +184,7 @@
     ],
     "actions": [
       {
-        "mode": "festival",
+        "mode": "community",
         "festivalButton": {
           "text": "Prendre votre ticket ",
           "href": "https://outofthebooks.com/festival/#tickets/",

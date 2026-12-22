@@ -5,6 +5,16 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.6] — 2026-12-22
+
+### Maintenance
+
+- **Mises à jour de sécurité** — Deux outils qui servent à construire le site sont à jour (Vite 6.4.6 et cross-spawn 7.1.2), à la suite d'alertes de sécurité automatiques (Dependabot). Vos pages et l'espace d'édition (TinaCMS) ne changent pas.
+
+**Fichiers modifiés** : `package-lock.json`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.5] — 2026-12-22
 
 ### Formulaires

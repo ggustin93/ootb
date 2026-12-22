@@ -88,19 +88,7 @@
   status = 200
   force = true
 
-# API: Soumission à la newsletter
-[[redirects]]
-  from = "/api/submit-newsletter"
-  to = "/.netlify/functions/submit-newsletter"
-  status = 200
-  force = true
-
-# API: Formulaire de contact
-[[redirects]]
-  from = "/api/submit-contact"
-  to = "/.netlify/functions/submit-contact"
-  status = 200
-  force = true
+# /api/submit-contact et /api/submit-newsletter : adresse et limite d'envois déclarées dans les fonctions.
 
 # API: Déconnexion
 [[redirects]]
@@ -127,38 +115,6 @@
   to = "/dashboard/"
   status = 301
   force = true
-
-# Ancienne protection Supabase (inactive) :
-
-# Désactivé temporairement pour la démo
-# [[redirects]]
-#   from = "/dashboard"
-#   to = "/.netlify/functions/auth-check"
-#   status = 200
-#   force = true
-#   conditions = {Cookie = ["sb-access-token"]}
-
-# Désactivé temporairement pour la démo
-# [[redirects]]
-#   from = "/dashboard"
-#   to = "/login?error=auth_required"
-#   status = 302
-#   force = true
-
-# Désactivé temporairement pour la démo
-# [[redirects]]
-#   from = "/dashboard/*"
-#   to = "/.netlify/functions/auth-check"
-#   status = 200
-#   force = true
-#   conditions = {Cookie = ["sb-access-token"]}
-
-# Désactivé temporairement pour la démo
-# [[redirects]]
-#   from = "/dashboard/*"
-#   to = "/login?error=auth_required"
-#   status = 302
-#   force = true
 
 # =====================================
 # API CLOUDINARY (TinaCMS Media)

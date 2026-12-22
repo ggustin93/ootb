@@ -24,7 +24,10 @@
 
 import { Api } from 'nocodb-sdk';
 import dotenv from 'dotenv';
-import { handler } from '../submit-newsletter.js';
+import submitNewsletter from '../submit-newsletter.js';
+import { caller } from './call-function.js';
+
+const handler = caller(submitNewsletter);
 
 dotenv.config();
 

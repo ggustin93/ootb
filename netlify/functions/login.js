@@ -30,7 +30,7 @@ export const handler = async (event) => {
     const { email, password, redirectTo = '/dashboard' } = body;
 
     console.log('📝 API Login : Données reçues', {
-      email: email ? email.substring(0, 3) + '...' : 'non défini',
+      hasEmail: !!email,
       hasPassword: !!password,
       redirectTo,
     });
@@ -60,7 +60,7 @@ export const handler = async (event) => {
       };
     }
 
-    console.log('✅ API Login : Connexion réussie pour', data.user.email);
+    console.log('✅ API Login : Connexion réussie');
 
     // Nous utilisons directement le redirectTo sans modification
     let finalRedirectUrl = redirectTo;
@@ -91,7 +91,7 @@ export const handler = async (event) => {
       body: '',
     };
   } catch (error) {
-    console.error('❌ API Login : Erreur générale', error);
+    console.error('❌ API Login : Erreur générale', error.name);
     return {
       statusCode: 500,
       body: JSON.stringify({ message: 'Erreur serveur' }),

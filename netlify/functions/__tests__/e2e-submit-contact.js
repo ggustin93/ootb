@@ -21,7 +21,10 @@
 
 import { Api } from 'nocodb-sdk';
 import dotenv from 'dotenv';
-import { handler } from '../submit-contact.js';
+import submitContact from '../submit-contact.js';
+import { caller } from './call-function.js';
+
+const handler = caller(submitContact);
 
 dotenv.config();
 

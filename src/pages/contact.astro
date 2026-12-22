@@ -536,19 +536,26 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
         })
           .then((response) => {
             // console.log('📥 Réponse reçue:', response);
-            return response.json();
+            // Panne du serveur : traitée par le catch, comme une fonction injoignable
+            if (response.status >= 500) throw new Error('Service indisponible');
+            // Limite d'envois de l'hébergeur : sa réponse n'est pas toujours du JSON
+            if (response.status === 429) {
+              return { message: 'Vous avez fait plusieurs envois en peu de temps. Réessayez dans une minute.' };
+            }
+            // Refus sans JSON : message d'erreur, pas de copie de secours
+            return response.json().catch(() => ({}));
           })
           .then((result) => {
             // console.log('📄 Données de réponse:', result);
 
-            if (result.success) {
+            if (result?.success) {
               // console.log('✅ Soumission réussie:', result);
 
               // Après le succès de l'API, soumettre le formulaire natif à Netlify
               form.submit();
             } else {
               console.error("❌ Erreur lors de la soumission à l'API");
-              showError(result.message || 'Une erreur est survenue lors de la soumission du formulaire.');
+              showError(result?.message || 'Une erreur est survenue lors de la soumission du formulaire.');
             }
           })
           .catch(() => {

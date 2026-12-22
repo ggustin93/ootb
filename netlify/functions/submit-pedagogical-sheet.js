@@ -29,11 +29,6 @@ const initNocoDBApi = () => {
   }
 };
 
-// Définir une interface pour les erreurs
-const isApiError = (error) => {
-  return error && typeof error === 'object' && 'response' in error;
-};
-
 // ─── Garde anti-spam ───────────────────────────────────────────────
 const MAX_BODY_BYTES = 20 * 1024;
 // Même regex permissive que submit-newsletter
@@ -102,7 +97,6 @@ export const handler = async (event) => {
       body: JSON.stringify({
         success: false,
         message: 'Méthode non autorisée',
-        error: 'Method Not Allowed',
       }),
       headers: {
         'Content-Type': 'application/json',
@@ -181,7 +175,6 @@ export const handler = async (event) => {
           success: false,
           message:
             'Nous rencontrons actuellement un problème technique. Notre équipe a été informée et travaille à résoudre ce problème. Veuillez réessayer ultérieurement.',
-          error: 'API NocoDB non initialisée',
         }),
         headers: {
           'Content-Type': 'application/json',
@@ -218,19 +211,10 @@ export const handler = async (event) => {
         },
       };
     } catch (error) {
-      // Pas d'objet error brut ni de response.data : ils peuvent contenir les données soumises (PII)
-      console.error('❌ Erreur API lors de la soumission:', {
-        status: error.response?.status,
-        statusText: error.response?.statusText,
-        msg: error.response?.data?.msg,
-        message: error.message,
-      });
+      // Ni message ni response.data : NocoDB peut y citer les données soumises (PII)
+      console.error('❌ Erreur API lors de la soumission:', error.response?.status || error.name);
       console.error('❌ Champs envoyés:', Object.keys(formattedData).join(', '));
       console.error('❌ Si erreur 422 : une colonne a probablement été renommée dans NocoDB.');
-
-      const errorMessage = isApiError(error)
-        ? error.response?.data?.msg || error.message || 'Erreur inconnue'
-        : error.message || 'Erreur inconnue';
 
       return {
         statusCode: 500,
@@ -238,7 +222,6 @@ export const handler = async (event) => {
           success: false,
           message:
             "Nous n'avons pas pu enregistrer votre fiche pédagogique. Veuillez vérifier votre connexion internet et réessayer. Si le problème persiste, contactez-nous.",
-          error: errorMessage,
         }),
         headers: {
           'Content-Type': 'application/json',
@@ -255,7 +238,6 @@ export const handler = async (event) => {
         success: false,
         message:
           "Une erreur s'est produite lors du traitement de votre demande. Veuillez vérifier les informations saisies et réessayer.",
-        error: error.message || 'Erreur inconnue',
       }),
       headers: {
         'Content-Type': 'application/json',

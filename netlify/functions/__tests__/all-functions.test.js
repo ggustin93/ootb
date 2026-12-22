@@ -12,9 +12,13 @@
  */
 
 import { handler as pedagogicalHandler, isSpam } from '../submit-pedagogical-sheet.js';
-import { handler as contactHandler } from '../submit-contact.js';
-import { handler as newsletterHandler } from '../submit-newsletter.js';
+import contactFunction from '../submit-contact.js';
+import newsletterFunction from '../submit-newsletter.js';
+import { caller } from './call-function.js';
 import { handler as mediaHandler } from '../cloudinary-media.mjs';
+
+const contactHandler = caller(contactFunction);
+const newsletterHandler = caller(newsletterFunction);
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 
@@ -243,7 +247,7 @@ async function testContactForm() {
       name: 'Sophie Test',
       email: 'sophie@test.com',
       subject: 'Test sujet',
-      message: 'Test message',
+      message: 'Un message test',
     }),
   });
   const body = JSON.parse(res.body);
@@ -260,8 +264,8 @@ async function testContactForm() {
   assert(r405.statusCode === 405, 'DELETE → 405');
 
   // 3d. JSON invalide
-  const r500 = await contactHandler({ httpMethod: 'POST', body: 'nope' });
-  assert(r500.statusCode === 500, 'JSON invalide → 500');
+  const rInvalid = await contactHandler({ httpMethod: 'POST', body: 'nope' });
+  assert(rInvalid.statusCode === 400, 'JSON invalide → 400');
 }
 
 // ═══════════════════════════════════════════

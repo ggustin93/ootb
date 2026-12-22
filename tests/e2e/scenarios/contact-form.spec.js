@@ -2,7 +2,7 @@
  * E2E Test: Contact form
  *
  * A refusal (4xx) shows a message, keeps what the visitor typed and never reaches Netlify Forms.
- * The validated message goes to Netlify Forms for both success and outages.
+ * The validated message goes to Netlify Forms by native POST for both success and outages.
  *
  * Both endpoints are mocked: nothing reaches NocoDB or Netlify Forms.
  */
@@ -24,19 +24,17 @@ const EXPECTED_FIELDS = {
 const answer = (status, contentType, body) => (route) => route.fulfill({ status, contentType, body });
 
 /** Mocks both endpoints and returns the data received by Netlify Forms. */
-async function mockEndpoints(page, api, backup = answer(200, 'text/html', 'Merci')) {
+async function mockEndpoints(page, api) {
   const forms = [];
   await page.route('**/api/submit-contact', api);
   await page.route(THANK_YOU, (route) => {
-    if (route.request().method() === 'POST') {
-      const request = route.request();
-      forms.push({
-        navigation: request.isNavigationRequest(),
-        type: request.resourceType(),
-        fields: Object.fromEntries(new URLSearchParams(request.postData())),
-      });
-      return backup(route);
-    }
+    const request = route.request();
+    forms.push({
+      method: request.method(),
+      navigation: request.isNavigationRequest(),
+      type: request.resourceType(),
+      fields: Object.fromEntries(new URLSearchParams(request.postData())),
+    });
     return route.fulfill({ status: 200, contentType: 'text/html', body: 'Merci' });
   });
   return forms;
@@ -78,6 +76,7 @@ test.describe('Contact form', () => {
   });
 
   for (const [name, api, message] of [
+    ['200 without JSON', answer(200, 'text/html', '<h1>OK</h1>'), 'Une erreur est survenue'],
     [
       '200 with a non-boolean success',
       answer(200, 'application/json', '{"success":"false"}'),
@@ -99,29 +98,21 @@ test.describe('Contact form', () => {
     });
   }
 
-  test('a saved message goes to Netlify Forms by native POST navigation', async ({ page }) => {
-    const forms = await mockEndpoints(page, answer(200, 'application/json', '{"success":true}'));
-    await send(page);
-    await expect(page).toHaveURL(THANK_YOU);
-    expect(forms).toHaveLength(1);
-    expect(forms[0]).toMatchObject({
-      navigation: true,
-      type: 'document',
-      fields: EXPECTED_FIELDS,
-    });
-  });
-
   for (const [name, api] of [
+    ['saves the message', answer(200, 'application/json', '{"success":true}')],
     ['is unreachable', (route) => route.abort()],
     ['answers 502 in HTML', answer(502, 'text/html', '<h1>Bad gateway</h1>')],
     ['answers 500 in JSON', answer(500, 'application/json', '{"success":false,"message":"Panne"}')],
   ]) {
-    test(`Netlify Forms receives the message when the function ${name}`, async ({ page }) => {
-      const forms = await mockEndpoints(page, api);
+    test(`one native POST sends the original fields when the function ${name}`, async ({ page }) => {
+      const forms = await mockEndpoints(page, async (route) => {
+        await page.locator('#contact-form [name="message"]').fill('Autre message en cours de rédaction.');
+        await page.locator('#contact-form [name="email"]').fill('autre@example.com');
+        return api(route);
+      });
       await send(page);
       await expect(page).toHaveURL(THANK_YOU);
-      expect(forms).toHaveLength(1);
-      expect(forms[0]).toMatchObject({ navigation: false, type: 'fetch', fields: EXPECTED_FIELDS });
+      expect(forms).toEqual([{ method: 'POST', navigation: true, type: 'document', fields: EXPECTED_FIELDS }]);
     });
   }
 
@@ -137,34 +128,6 @@ test.describe('Contact form', () => {
       await expect(page).toHaveURL(THANK_YOU);
       expect(forms).toHaveLength(1);
       expect(forms[0].fields['bot-field']).toBe('robot');
-    });
-
-    test(`edits during the request do not change the validated message after ${status}`, async ({ page }) => {
-      const forms = await mockEndpoints(page, async (route) => {
-        await page.locator('#contact-form [name="message"]').fill('Autre message en cours de rédaction.');
-        await page.locator('#contact-form [name="email"]').fill('autre@example.com');
-        return route.fulfill({ status, json: { success: status === 200 } });
-      });
-      await send(page);
-      await expect(page).toHaveURL(THANK_YOU);
-      expect(forms).toHaveLength(1);
-      expect(forms[0].fields).toMatchObject({ email: 'visiteuse@example.com', message: MESSAGE });
-    });
-  }
-
-  for (const [name, api, backup, message] of [
-    ['both services fail', answer(500, 'text/plain', 'Panne'), (route) => route.abort(), 'Réessayez'],
-    ['the backup returns 503', (route) => route.abort(), answer(503, 'text/plain', 'Panne'), 'Réessayez'],
-  ]) {
-    test(`the visitor keeps the text and sees a warning when ${name}`, async ({ page }) => {
-      const forms = await mockEndpoints(page, api, backup);
-      await send(page);
-      await expect(page.locator('#formStatus')).toBeVisible();
-      await expect(page.locator('#statusMessage')).toContainText(message);
-      await expect(page.locator('#submit-button')).toBeEnabled();
-      await expect(page.locator('#contact-form [name="message"]')).toHaveValue(MESSAGE);
-      await expect(page).toHaveURL(/\/contact\/$/);
-      expect(forms).toHaveLength(1);
     });
   }
 });

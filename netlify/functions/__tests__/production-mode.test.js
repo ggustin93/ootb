@@ -1,5 +1,5 @@
 /**
- * Tests des fonctions contact et newsletter en mode production (jeton présent),
+ * Tests des fonctions contact, newsletter et fiches en mode production (jeton présent),
  * face à un faux serveur NocoDB local. Aucune donnée réelle, aucun accès réseau.
  *
  * Vérifie que :
@@ -19,6 +19,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
 import SibApiV3Sdk from 'sib-api-v3-sdk';
+import { caller } from './call-function.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -46,14 +47,22 @@ function assert(condition, label) {
 
 // Faux NocoDB : note chaque requête reçue.
 const requests = [];
+let nocoDBFails = false;
 const server = http.createServer((req, res) => {
-  requests.push({ method: req.method, url: decodeURIComponent(req.url) });
-  req.resume();
+  const request = { method: req.method, url: decodeURIComponent(req.url), body: '' };
+  requests.push(request);
+  req.on('data', (chunk) => (request.body += chunk));
   res.setHeader('Content-Type', 'application/json');
   if (req.url.startsWith('/contacts')) {
     // Faux Brevo : le contact existe déjà, puis il est déjà dans la liste.
     res.statusCode = 400;
     res.end(JSON.stringify({ code: 'duplicate_parameter', message: `Contact ${VISITOR_EMAIL} already in list` }));
+    return;
+  }
+  if (nocoDBFails) {
+    // NocoDB peut citer dans son erreur la valeur qu'il refuse.
+    res.statusCode = 422;
+    res.end(JSON.stringify({ msg: `Valeur refusée : ${VISITOR_EMAIL}` }));
     return;
   }
   if (req.method === 'GET') {
@@ -95,8 +104,10 @@ async function run() {
   process.env.NOCODB_PROJECT_ID = 'base-des-fiches';
 
   captureLogs();
-  const { handler: contact } = await import('../submit-contact.js');
-  const { handler: newsletter } = await import('../submit-newsletter.js');
+  const contactModule = await import('../submit-contact.js');
+  const newsletterModule = await import('../submit-newsletter.js');
+  const contact = caller(contactModule.default);
+  const newsletter = caller(newsletterModule.default);
 
   // 1. Contact : un GET ne lit rien
   requests.length = 0;
@@ -116,7 +127,7 @@ async function run() {
       name: 'Visiteuse',
       email: VISITOR_EMAIL,
       subject: 'Question',
-      message: 'Texte confidentiel',
+      message: 'Texte confidentiel, merci',
     }),
   });
   releaseLogs();
@@ -132,16 +143,62 @@ async function run() {
   assert(!('error' in JSON.parse(contactBad.body)), 'erreur : pas de détail interne dans la réponse');
   assert(!logs.some((l) => l.includes('confidentiel')), "erreur : le contenu reçu n'est pas dans les logs");
 
-  // 3. Newsletter : un GET ne lit rien, même avec ?records=true
+  // 2c. Contact : un envoi hors règles reçoit 400, un message clair, et ne crée aucune ligne
+  const postContact = async (fields) => {
+    captureLogs();
+    requests.length = 0;
+    const res = await contact({
+      httpMethod: 'POST',
+      body: JSON.stringify({ email: VISITOR_EMAIL, subject: 'Question', message: 'Bonjour à tous', ...fields }),
+    });
+    releaseLogs();
+    return { status: res.statusCode, body: JSON.parse(res.body), rows: requests.length };
+  };
+  const assertRefused = ({ status, body, rows }, expectedMessage, label) =>
+    assert(
+      status === 400 && body.success === false && expectedMessage.test(body.message) && rows === 0,
+      `refusé sans ligne créée : ${label}`
+    );
+  assert((await postContact({})).status === 200, 'message de 3 mots accepté');
+  assertRefused(await postContact({ message: '  Bonjour   merci ' }), /3 mots/, 'message de 2 mots');
+  for (const email of [
+    undefined,
+    '',
+    'visiteuse',
+    'visiteuse@example',
+    'a@example..com',
+    'a,b@example.com',
+    { a: 1 },
+  ]) {
+    assertRefused(await postContact({ email }), /adresse e-mail/, `adresse ${JSON.stringify(email)}`);
+  }
+  const longMessage = (length) => 'mot '.repeat(length / 4 - 1) + 'mots';
+  assert((await postContact({ message: longMessage(5000) })).status === 200, 'message de 5 000 caractères accepté');
+  assertRefused(await postContact({ message: longMessage(5004) }), /5 000 caractères/, 'message de 5 004 caractères');
+  await postContact({ message: `un deux trois${' '.repeat(10_000)}` });
+  assert(
+    JSON.parse(requests[0].body).Message === 'un deux trois',
+    'les espaces autour du message ne sont pas enregistrés'
+  );
+  assertRefused(await postContact({ subject: 'é'.repeat(10 * 1024) }), /trop volumineux/, 'requête de plus de 20 Ko');
+  for (const body of ['Texte hors JSON', 'null', '[]', undefined]) {
+    captureLogs();
+    requests.length = 0;
+    const res = await contact({ httpMethod: 'POST', body });
+    releaseLogs();
+    const answer = { status: res.statusCode, body: JSON.parse(res.body), rows: requests.length };
+    assertRefused(answer, /vérifi/i, `corps ${body}`);
+  }
+
+  // 3. Newsletter : un GET ne lit rien
   requests.length = 0;
   captureLogs();
   const newsGet = await newsletter({
     httpMethod: 'GET',
-    rawUrl: 'https://example.com/api/submit-newsletter?records=true',
   });
   releaseLogs();
   console.log('\n🧪 Newsletter, mode production');
-  assert(newsGet.statusCode === 405, 'GET ?records=true → 405');
+  assert(newsGet.statusCode === 405, 'GET → 405');
   assert(requests.length === 0, 'GET ne lit rien dans NocoDB');
   assert(!newsGet.body.includes(SECRET_ROW.Email), 'GET ne renvoie aucun abonné');
 
@@ -200,12 +257,57 @@ async function run() {
     assert(res.statusCode === 200, `adresse valide acceptée : ${valid}`);
   }
 
+  // 6b. Newsletter : sans accord explicite sur la politique de confidentialité, rien n'est enregistré
+  for (const privacyAccepted of [undefined, false, 'true']) {
+    captureLogs();
+    requests.length = 0;
+    const res = await newsletter({
+      httpMethod: 'POST',
+      body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted }),
+    });
+    releaseLogs();
+    assertRefused(
+      { status: res.statusCode, body: JSON.parse(res.body), rows: requests.length },
+      /politique de confidentialité/,
+      `accord ${JSON.stringify(privacyAccepted)}`
+    );
+  }
+
+  // 6c. Newsletter : une requête sans contenu et une adresse incorrecte reçoivent un message juste
+  for (const body of ['null', JSON.stringify({ email: 'a&b@example.com', privacyAccepted: true })]) {
+    captureLogs();
+    requests.length = 0;
+    const res = await newsletter({ httpMethod: 'POST', body });
+    releaseLogs();
+    assertRefused({ status: res.statusCode, body: JSON.parse(res.body), rows: requests.length }, /incorrecte/, body);
+  }
+
+  // 6d. Contact et newsletter : un refus de NocoDB ne laisse sortir ni détail ni donnée personnelle
+  nocoDBFails = true;
+  for (const [name, call] of [
+    [
+      'contact',
+      () =>
+        contact({ httpMethod: 'POST', body: JSON.stringify({ email: VISITOR_EMAIL, message: 'Un message inventé' }) }),
+    ],
+    ['newsletter', () => postNews(VISITOR_EMAIL)],
+  ]) {
+    logs.length = 0;
+    captureLogs();
+    const res = await call();
+    releaseLogs();
+    assert(res.statusCode === 500, `${name}, NocoDB refuse → 500`);
+    assert(Object.keys(JSON.parse(res.body)).sort().join() === 'message,success', `${name} : seulement un message`);
+    assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), `${name} : l'e-mail n'est pas dans les logs`);
+  }
+  nocoDBFails = false;
+
   // 7. Newsletter : l'inscription part vers Brevo, sans adresse dans les logs même si Brevo refuse
   process.env.BREVO_API_KEY = 'cle-de-test';
   process.env.BREVO_LIST_ID = '3';
   SibApiV3Sdk.ApiClient.instance.basePath = process.env.NOCODB_BASE_URL;
   captureLogs();
-  const { handler: newsletterWithBrevo } = await import('../submit-newsletter.js?brevo');
+  const newsletterWithBrevo = caller((await import('../submit-newsletter.js?brevo')).default);
   requests.length = 0;
   logs.length = 0;
   const brevoPost = await newsletterWithBrevo({
@@ -227,7 +329,7 @@ async function run() {
   process.env.BREVO_API_KEY = 'cle-de-test';
   delete process.env.BREVO_LIST_ID;
   captureLogs();
-  const { handler: newsletterWithoutList } = await import('../submit-newsletter.js?sans-liste');
+  const newsletterWithoutList = caller((await import('../submit-newsletter.js?sans-liste')).default);
   requests.length = 0;
   logs.length = 0;
   const withoutListPost = await newsletterWithoutList({
@@ -243,7 +345,40 @@ async function run() {
     'sans BREVO_LIST_ID : le journal le signale'
   );
 
-  // 8. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
+  // 8. Fiches : une erreur ne donne au visiteur qu'un message, et aucune donnée personnelle aux logs
+  console.log('\n🧪 Fiches pédagogiques, mode production');
+  captureLogs();
+  const { handler: sheet } = await import('../submit-pedagogical-sheet.js');
+  const postSheet = async (body, method = 'POST') => {
+    logs.length = 0;
+    captureLogs();
+    const res = await sheet({ httpMethod: method, headers: { 'content-type': 'application/json' }, body });
+    releaseLogs();
+    return res;
+  };
+  const validSheet = JSON.stringify({
+    Title: 'Une fiche inventée',
+    Description: 'Une activité inventée pour tester le formulaire du site.',
+    Objectifs: 'Tester le formulaire du site',
+    Competences: 'Écrire des tests',
+    Destinataire: 'Professeurs',
+    prenom: 'Visiteuse',
+    nom: 'Exemple',
+    ecole: 'École inventée',
+    email: VISITOR_EMAIL,
+  });
+  assert((await postSheet(validSheet)).statusCode === 200, 'fiche valide → 200');
+  nocoDBFails = true;
+  const sheetFailure = await postSheet(validSheet);
+  nocoDBFails = false;
+  assert(sheetFailure.statusCode === 500, 'NocoDB refuse → 500');
+  assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), "NocoDB refuse : l'e-mail n'est pas dans les logs");
+  const onlyMessage = (res) => Object.keys(JSON.parse(res.body)).sort().join() === 'message,success';
+  assert(onlyMessage(sheetFailure), 'NocoDB refuse : la réponse ne contient que le message');
+  assert(onlyMessage(await postSheet('{illisible')), 'requête illisible : la réponse ne contient que le message');
+  assert(onlyMessage(await postSheet(undefined, 'GET')), 'GET : la réponse ne contient que le message');
+
+  // 9. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
   console.log('\n🧪 Newsletter, empaquetée comme sur Netlify');
   const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ootb-fn-'));
   const outfile = path.join(bundleDir, 'submit-newsletter.cjs');
@@ -266,7 +401,19 @@ async function run() {
   releaseLogs();
   assert(loadError === null, `se charge sans erreur${loadError ? ` (${loadError.message.slice(0, 60)})` : ''}`);
   fs.rmSync(bundleDir, { recursive: true, force: true });
-  assert(typeof bundled?.handler === 'function', 'expose son handler');
+  assert(typeof bundled?.default === 'function', 'expose sa fonction');
+
+  // 10. Limite d'envois : Netlify l'applique, et l'ignore sans erreur si la fonction exporte `handler`
+  console.log("\n🧪 Limite d'envois");
+  for (const [name, module] of [
+    ['submit-contact', contactModule],
+    ['submit-newsletter', newsletterModule],
+  ]) {
+    assert(!('handler' in module), `${name} : format qui accepte une limite`);
+    assert(module.config?.path === `/api/${name}`, `${name} : adresse publique déclarée`);
+    const { windowLimit, windowSize, aggregateBy = [] } = module.config?.rateLimit ?? {};
+    assert(windowLimit === 5 && windowSize === 60 && aggregateBy.includes('ip'), `${name} : 5 envois par minute`);
+  }
 }
 
 const timeout = setTimeout(() => {

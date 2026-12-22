@@ -29,16 +29,11 @@ console.log('📝 Configuration:', {
 const EMAIL_PATTERN = /^[\p{L}\p{N}._%+'-]+@[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u;
 
 // Même réponse que l'adresse soit nouvelle ou déjà inscrite, pour ne pas révéler qui est abonné.
-const subscribedResponse = () => ({
-  statusCode: 200,
-  body: JSON.stringify({
+const subscribedResponse = () =>
+  Response.json({
     success: true,
     message: 'Votre inscription a été enregistrée avec succès',
-  }),
-  headers: {
-    'Content-Type': 'application/json',
-  },
-});
+  });
 
 // Initialiser l'API NocoDB
 const initNocoDBApi = () => {
@@ -155,35 +150,50 @@ const addContactToBrevoList = async (email) => {
   }
 };
 
-export const handler = async (event) => {
+// Netlify n'applique `config` que si la fonction est l'export par défaut, sans export `handler`.
+// Avec un `path`, la fonction ne répond plus à /.netlify/functions/… : la limite vaut pour tous les envois.
+export const config = {
+  path: '/api/submit-newsletter',
+  rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] },
+};
+
+export default async (request) => {
   // Gérer les requêtes POST (soumission d'un nouvel abonné)
-  if (event.httpMethod === 'POST') {
+  if (request.method === 'POST') {
     console.log('🔄 Requête POST reçue pour soumettre un nouvel abonné');
 
     try {
       // Récupérer les données du formulaire
-      const data = JSON.parse(event.body);
+      const data = await request.json();
 
       // Vérifier si les données essentielles sont présentes
-      if (typeof data.email !== 'string' || !EMAIL_PATTERN.test(data.email)) {
+      if (typeof data?.email !== 'string' || !EMAIL_PATTERN.test(data.email)) {
         console.error('❌ Données invalides: email manquant ou invalide');
-        return {
-          statusCode: 400,
-          body: JSON.stringify({
+        return Response.json(
+          {
             success: false,
-            message: "L'adresse email est requise",
-          }),
-          headers: {
-            'Content-Type': 'application/json',
+            message: 'Votre adresse e-mail semble incorrecte : vérifiez-la et réessayez.',
           },
-        };
+          { status: 400 }
+        );
+      }
+
+      if (data.privacyAccepted !== true) {
+        console.warn('⚠️ Envoi refusé : accord manquant');
+        return Response.json(
+          {
+            success: false,
+            message: 'Veuillez accepter la politique de confidentialité pour vous inscrire.',
+          },
+          { status: 400 }
+        );
       }
 
       // Formater les données pour NocoDB (3 colonnes actives dans la table)
       const formattedData = {
         Email: data.email,
         "Date d'inscription": formatDateForNocoDB(new Date()),
-        'Politique de confidentialité acceptée': data.privacyAccepted === true,
+        'Politique de confidentialité acceptée': true,
       };
 
       // Vérifier si le token API est disponible
@@ -194,38 +204,29 @@ export const handler = async (event) => {
         await new Promise((resolve) => setTimeout(resolve, 1000));
 
         // Renvoyer une réponse simulée en mode test
-        return {
-          statusCode: 200,
-          body: JSON.stringify({
-            success: true,
-            mode: 'test',
-            message: 'Inscription simulée réussie en mode test',
-            data: {
-              email: data.email,
-              timestamp: new Date().toISOString(),
-            },
-          }),
-          headers: {
-            'Content-Type': 'application/json',
+        return Response.json({
+          success: true,
+          mode: 'test',
+          message: 'Inscription simulée réussie en mode test',
+          data: {
+            email: data.email,
+            timestamp: new Date().toISOString(),
           },
-        };
+        });
       }
 
       // Initialiser l'API NocoDB
       const api = initNocoDBApi();
 
       if (!api) {
-        return {
-          statusCode: 500,
-          body: JSON.stringify({
+        return Response.json(
+          {
             success: false,
             message:
               "Le service d'inscription est temporairement indisponible. Veuillez réessayer dans quelques minutes.",
-          }),
-          headers: {
-            'Content-Type': 'application/json',
           },
-        };
+          { status: 500 }
+        );
       }
 
       // Vérifier si l'email existe déjà
@@ -282,46 +283,37 @@ export const handler = async (event) => {
       } catch (error) {
         console.error('❌ Erreur lors de la soumission à NocoDB:', error.response?.status || error.name);
 
-        return {
-          statusCode: 500,
-          body: JSON.stringify({
+        return Response.json(
+          {
             success: false,
             message:
               "Nous n'avons pas pu enregistrer votre inscription. Veuillez réessayer ou nous contacter si le problème persiste.",
-          }),
-          headers: {
-            'Content-Type': 'application/json',
           },
-        };
+          { status: 500 }
+        );
       }
     } catch (error) {
       const isParseError = error instanceof SyntaxError;
       console.error('❌ Erreur lors du traitement de la requête:', error.name);
 
-      return {
-        statusCode: isParseError ? 400 : 500,
-        body: JSON.stringify({
+      return Response.json(
+        {
           success: false,
           message: isParseError
             ? 'Requête invalide. Veuillez vérifier les données envoyées.'
             : "Le service d'inscription est temporairement indisponible. Veuillez réessayer dans quelques minutes.",
-        }),
-        headers: {
-          'Content-Type': 'application/json',
         },
-      };
+        { status: isParseError ? 400 : 500 }
+      );
     }
   }
 
   // Méthode non supportée
-  return {
-    statusCode: 405,
-    body: JSON.stringify({
+  return Response.json(
+    {
       success: false,
       message: 'Méthode non supportée',
-    }),
-    headers: {
-      'Content-Type': 'application/json',
     },
-  };
+    { status: 405 }
+  );
 };

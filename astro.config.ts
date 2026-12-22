@@ -34,8 +34,7 @@ export default defineConfig({
         !page.includes('/merci-inscription') &&
         !page.includes('/ootb') &&
         !page.includes('/terms') &&
-        !page.includes('/privacy') &&
-        !page.includes('/login'),
+        !page.includes('/privacy'),
     }),
     tailwind({
       applyBaseStyles: false,

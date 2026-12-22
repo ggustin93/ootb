@@ -14,6 +14,7 @@ import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 import dotenv from 'dotenv';
+import { caller } from './call-function.js';
 
 const TEST_LIST_NAME = 'Liste_Test_OOTB';
 const newEmail = () => `ootb-test-${randomUUID()}@pwablo.be`;
@@ -76,7 +77,7 @@ before(async () => {
     BREVO_API_KEY: config.BREVO_API_KEY,
     BREVO_LIST_ID: config.BREVO_LIST_ID,
   });
-  ({ handler } = await import('../submit-newsletter.js'));
+  handler = caller((await import('../submit-newsletter.js')).default);
 });
 
 after(() => nocodb.close());

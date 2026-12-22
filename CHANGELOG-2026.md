@@ -5,6 +5,23 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.4] — 2026-12-22
+
+### Formulaires plus clairs et mieux protégés
+
+- **Moins de messages indésirables** — Le formulaire de contact demande une adresse valide et un message d'au moins 3 mots. J'ai rejoué cette règle sur les messages déjà reçus : elle écarte la plupart des envois automatiques et aucun vrai message.
+- **Des visiteurs mieux guidés** — Si une information est à corriger, un message simple l'explique et le texte saisi reste en place.
+- **Une protection contre les envois en rafale** — Le contact et la newsletter acceptent jusqu'à 5 envois par minute et par visiteur. Au-delà, il suffit d'attendre une minute.
+- **Vos messages de contact ont une copie de secours** — Si l'enregistrement habituel ne répond pas, le message est transmis à l'hébergeur du site, où je peux le retrouver. La newsletter fonctionne déjà ainsi.
+
+### Tableau de bord
+
+- **Une seule porte d'entrée** — L'ancienne page de connexion, qui ne servait plus, est retirée. Votre accès au tableau de bord et votre mot de passe ne changent pas.
+
+**Fichiers modifiés** : `netlify/functions/*.js`, `netlify.toml`, `src/pages/contact.astro`, `src/components/sections/NewsletterSection.astro`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.3] — 2026-12-22
 
 ### Newsletter : une copie de secours
@@ -22,11 +39,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [1.5.2] — 2026-12-21
 
-### Une action de votre part : créer une clé Brevo (deux minutes)
+### Newsletter — reconnecter le site à Brevo
 
-- **Pourquoi** — La clé qui relie le site à Brevo doit être renouvelée, pour que les inscriptions arrivent aussi dans votre liste Brevo. Depuis le rétablissement du formulaire, chaque inscription est enregistrée dans NocoDB.
-- **Comment** — Dans Brevo, ouvrez « SMTP et API », puis « Clés API », et créez une nouvelle clé. Elle s'utilise comme un mot de passe : convenons ensemble d'un moyen sûr de me la transmettre.
-- **Ensuite** — Je la mets en place, je vérifie qu'une inscription arrive dans la liste, et je complète cette liste avec les abonnés enregistrés dans NocoDB.
+- **Dans Brevo** — Suivre les [trois étapes de la FAQ](https://pwablo-be.notion.site/Comment-r-activer-la-cl-API-Brevo-pour-la-newsletter-du-site-43e95a27d85381dfa4e9dada33aae42c) pour réactiver la clé existante. Aucune clé à créer ni à transmettre.
+- **Après la réactivation** — Indiquer au support du site le nom de la liste qui doit recevoir les inscriptions. Le support vérifiera qu’une inscription de test y apparaît, puis retirera le contact de test.
 
 ### Formulaires du site
 

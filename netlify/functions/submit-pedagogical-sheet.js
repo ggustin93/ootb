@@ -1,5 +1,4 @@
 import { Api } from 'nocodb-sdk';
-import { tableAnswers } from '../lib/table-answers.js';
 
 // Configuration NocoDB - sécurisée car exécutée côté serveur uniquement
 const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://app.nocodb.com';
@@ -91,7 +90,8 @@ const getHeader = (headers, name) =>
 
 export const handler = async (event) => {
   if (event.httpMethod === 'GET') {
-    const success = await tableAnswers(initNocoDBApi(), NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_TABLE_ID);
+    // Sans appel à NocoDB : l'adresse est publique et l'offre NocoDB compte les appels
+    const success = Boolean(NOCODB_API_TOKEN);
     return {
       statusCode: success ? 200 : 503,
       body: JSON.stringify({ success }),
@@ -230,7 +230,7 @@ export const handler = async (event) => {
         body: JSON.stringify({
           success: false,
           message:
-            "Nous n'avons pas pu enregistrer votre fiche pédagogique. Veuillez vérifier votre connexion internet et réessayer. Si le problème persiste, contactez-nous.",
+            "Nous n'avons pas pu enregistrer votre fiche pédagogique. Veuillez réessayer plus tard. Si le problème persiste, contactez-nous.",
         }),
         headers: {
           'Content-Type': 'application/json',

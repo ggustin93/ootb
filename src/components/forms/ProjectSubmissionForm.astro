@@ -21,7 +21,18 @@ const publicCible = [
 ];
 ---
 
-<form id="pedagogical-sheet-form" class="space-y-12 max-w-4xl mx-auto" onsubmit="return false;">
+<!-- Netlify Forms reçoit une copie de secours quand la fonction est en panne : il détecte ce formulaire et ses champs dans le HTML généré. -->
+<form
+  id="pedagogical-sheet-form"
+  class="space-y-12 max-w-4xl mx-auto"
+  name="fiche-pedagogique"
+  method="POST"
+  action="/merci-soumission/"
+  data-netlify="true"
+  netlify-honeypot="website"
+  onsubmit="return false;"
+>
+  <input type="hidden" name="form-name" value="fiche-pedagogique" />
   <!-- Informations personnelles -->
   <section class="form-section">
     <h3 class="section-title text-[#1e5f74] text-2xl font-medium mb-8">
@@ -282,7 +293,7 @@ const publicCible = [
     </div>
   </section>
 
-  <!-- Champ piège anti-spam : hors écran, invisible au clavier et aux lecteurs d'écran. Rempli uniquement par les robots. -->
+  <!-- Champ piège anti-spam : hors écran, invisible au clavier et aux lecteurs d'écran. Rempli uniquement par les robots. Sert aussi de piège à Netlify Forms (netlify-honeypot). -->
   <div class="absolute -left-[9999px] w-px h-px overflow-hidden" aria-hidden="true">
     <label for="website">Site web</label>
     <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
@@ -662,6 +673,9 @@ const publicCible = [
       });
     });
 
+    // Adresse qui reçoit la copie de secours (Netlify Forms accepte un POST sur une page du site)
+    const BACKUP_URL = formElement.getAttribute('action') || '/merci-soumission/';
+
     // Gestion de la soumission du formulaire
     submitButtonElement.addEventListener('click', async () => {
       // Valider tous les champs
@@ -756,30 +770,68 @@ const publicCible = [
           return;
         }
 
-        // En production, envoyer les données à l'endpoint API
-        const response = await fetch('/.netlify/functions/submit-pedagogical-sheet', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(jsonData),
+        // Copie de secours pour Netlify Forms, avec les données déjà validées.
+        // Une valeur par nom de champ : les choix multiples sont réunis en une seule ligne.
+        const backupData = new URLSearchParams();
+        formData.forEach((value, name) => {
+          if (typeof value === 'string' && !backupData.has(name)) backupData.set(name, value);
         });
+        backupData.set('Type enseignement', teachingTypes.join(', '));
+        backupData.set('Section', sections.join(', '));
+        const backupBody = backupData.toString();
 
-        // Traiter la réponse
-        const result = await response.json();
+        // En production, envoyer les données à l'endpoint API
+        let result: { success?: boolean; message?: string } | null;
+        try {
+          const response = await fetch('/.netlify/functions/submit-pedagogical-sheet', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(jsonData),
+          });
 
-        if (result.success) {
+          // Panne du serveur : traitée par le catch, comme une fonction injoignable
+          if (response.status >= 500) throw new Error('Service indisponible');
+
+          if (response.status === 429) {
+            // Limite d'envois de l'hébergeur : sa réponse n'est pas toujours du JSON
+            result = { message: 'Vous avez fait plusieurs envois en peu de temps. Réessayez dans une minute.' };
+          } else {
+            // Refus sans JSON : message d'erreur, pas de copie de secours
+            result = await response.json().catch(() => ({ success: false }));
+          }
+        } catch {
+          console.error('❌ Fonction indisponible, envoi via Netlify Forms');
+          try {
+            const backupResponse = await fetch(BACKUP_URL, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: backupBody,
+            });
+            if (!backupResponse.ok) throw new Error('Netlify Forms indisponible');
+            window.location.href = '/merci-soumission';
+          } catch {
+            // Rien n'est effacé : la personne peut réessayer sans tout réécrire
+            showError(
+              "Votre fiche pédagogique n'a pas pu être envoyée. Votre texte est conservé sur cette page : réessayez dans quelques minutes."
+            );
+          }
+          return;
+        }
+
+        if (result?.success) {
           // console.log('✅ Soumission réussie:', result);
 
           // Rediriger directement sans message
           window.location.href = '/merci-soumission';
         } else {
           console.error('❌ Erreur lors de la soumission');
-          showError(result.message || 'Une erreur est survenue lors de la soumission du formulaire.');
+          showError(result?.message || 'Une erreur est survenue lors de la soumission du formulaire.');
         }
       } catch {
         console.error('❌ Erreur lors de la soumission');
-        showError('Une erreur est survenue lors de la communication avec le serveur. Veuillez réessayer plus tard.');
+        showError("Une erreur est survenue lors de l'envoi de votre fiche pédagogique. Veuillez réessayer.");
       }
     });
   });

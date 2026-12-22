@@ -1,9 +1,11 @@
 /**
- * E2E Test: Pedagogical sheet submission
+ * E2E Test: Pedagogical sheet submission and its backup
  *
- * A server failure shows an error and keeps the text; the next try sends the sheet and leads to the thank-you page.
+ * If the function is unreachable or answers 5xx, the sheet goes to Netlify Forms.
+ * A refusal (4xx) shows a message and never uses the backup.
+ * If the backup fails too, the visitor reads an error and keeps the text.
  *
- * The function is mocked: nothing reaches NocoDB.
+ * Both endpoints are mocked: nothing reaches NocoDB or Netlify Forms.
  */
 
 import { test, expect } from '@playwright/test';
@@ -12,6 +14,7 @@ import { test, expect } from '@playwright/test';
 // Chromium resolves *.localhost to the local machine.
 const PAGE = 'http://ootb.localhost:4322/appel-a-projets/';
 const THANK_YOU = /\/merci-soumission\/?$/;
+const REFUSAL = 'Le titre est trop court';
 
 const FIELDS = {
   prenom: 'Prénom',
@@ -24,39 +27,128 @@ const FIELDS = {
   Competences: 'Lire, écrire et vérifier.',
 };
 
-test('a failed submission shows an error, then a retry sends the sheet', async ({ page }) => {
-  const sent = [];
-  await page.route('**/submit-pedagogical-sheet', (route) => {
-    sent.push(route.request().postDataJSON());
-    return sent.length === 1
-      ? route.fulfill({ status: 502, contentType: 'text/html', body: '<h1>Bad gateway</h1>' })
-      : route.fulfill({ json: { success: true } });
-  });
+const answer = (status, contentType, body) => (route) => route.fulfill({ status, contentType, body });
+const saved = answer(200, 'application/json', '{"success":true}');
+const badGateway = answer(502, 'text/html', '<h1>Bad gateway</h1>');
+const backupAccepts = answer(200, 'text/html', 'ok');
 
+/** Mocks both endpoints and returns the data received by each one. */
+async function mockEndpoints(page, { api, backup = backupAccepts }) {
+  const received = { api: [], backup: [] };
+  await page.route('**/submit-pedagogical-sheet', (route) => {
+    received.api.push(route.request().postDataJSON());
+    return api(route);
+  });
+  await page.route(THANK_YOU, (route) => {
+    if (route.request().method() !== 'POST') return route.continue();
+    received.backup.push({
+      contentType: route.request().headers()['content-type'],
+      fields: Object.fromEntries(new URLSearchParams(route.request().postData())),
+    });
+    return backup(route);
+  });
+  return received;
+}
+
+/** Fills the form with two choices per group, sends it and returns the labels chosen. */
+async function submitSheet(page) {
   await page.goto(PAGE);
   const form = page.locator('#pedagogical-sheet-form');
   for (const [name, value] of Object.entries(FIELDS)) await form.locator(`[name="${name}"]`).fill(value);
-  const type = form.locator('label:has([name="Type enseignement"])').first();
-  const section = form.locator('label:has([name="Section"])').first();
-  await type.click();
-  await section.click();
+  const chosen = {};
+  for (const [key, name] of [
+    ['types', 'Type enseignement'],
+    ['sections', 'Section'],
+  ]) {
+    const labels = form.locator(`label:has([name="${name}"])`);
+    chosen[key] = [];
+    for (const label of [labels.nth(0), labels.nth(1)]) {
+      await label.click();
+      chosen[key].push((await label.innerText()).trim());
+    }
+  }
+  await form.locator('#submit-button').click();
+  return chosen;
+}
 
-  const submit = form.locator('#submit-button');
-  await submit.click();
-  await expect(form.locator('#statusMessage')).toContainText('Une erreur est survenue');
+/** The visitor stays on the page, reads a message, keeps the text and can try again. */
+async function expectError(page, message) {
+  const form = page.locator('#pedagogical-sheet-form');
+  await expect(form.locator('#statusMessage')).toBeVisible();
+  await expect(form.locator('#statusMessage')).toContainText(message);
+  await expect(form.locator('#submit-button')).toBeEnabled();
   await expect(page).toHaveURL(PAGE);
-  await expect(form.locator('[name="Description"]')).toHaveValue(FIELDS.Description);
+  for (const [name, value] of Object.entries(FIELDS)) await expect(form.locator(`[name="${name}"]`)).toHaveValue(value);
+}
 
-  const expected = {
-    ...FIELDS,
-    TypeEnseignement: [(await type.innerText()).trim()],
-    Section: [(await section.innerText()).trim()],
-    // The function silently drops a sheet when either of these is wrong
-    Destinataire: 'Jeunes enfants',
-    website: '',
-  };
-  await submit.click();
-  await expect(page).toHaveURL(THANK_YOU);
-  expect(sent).toHaveLength(2);
-  expect(sent[1]).toMatchObject(expected);
+test.describe('Pedagogical sheet submission', () => {
+  test('a saved sheet leads to the thank-you page, without a backup copy', async ({ page }) => {
+    const received = await mockEndpoints(page, { api: saved });
+    const chosen = await submitSheet(page);
+    await expect(page).toHaveURL(THANK_YOU);
+    expect(received.api).toHaveLength(1);
+    expect(received.api[0]).toMatchObject({
+      ...FIELDS,
+      TypeEnseignement: chosen.types,
+      Section: chosen.sections,
+      // The function silently drops a sheet when either of these is wrong
+      Destinataire: 'Jeunes enfants',
+      website: '',
+    });
+    expect(received.backup).toHaveLength(0);
+  });
+
+  for (const [name, api] of [
+    ['is unreachable', (route) => route.abort()],
+    ['answers 502', badGateway],
+    ['answers 500 in JSON', answer(500, 'application/json', '{"success":false,"message":"Panne"}')],
+  ]) {
+    test(`the backup receives the sheet when the function ${name}`, async ({ page }) => {
+      const received = await mockEndpoints(page, { api });
+      const chosen = await submitSheet(page);
+      await expect(page).toHaveURL(THANK_YOU);
+      expect(received.backup).toHaveLength(1);
+      expect(received.backup[0].contentType).toContain('application/x-www-form-urlencoded');
+      expect(received.backup[0].fields).toMatchObject({
+        'form-name': 'fiche-pedagogique',
+        ...FIELDS,
+        // One value per field name: several choices are joined
+        'Type enseignement': chosen.types.join(', '),
+        Section: chosen.sections.join(', '),
+        Destinataire: 'Jeunes enfants',
+        website: '',
+      });
+    });
+  }
+
+  for (const [name, api, message] of [
+    [
+      '400 with a message',
+      answer(400, 'application/json', JSON.stringify({ success: false, message: REFUSAL })),
+      REFUSAL,
+    ],
+    ['429 in plain text', answer(429, 'text/plain', 'Too many requests'), 'Réessayez dans une minute'],
+    ['400 without JSON', answer(400, 'text/html', '<h1>Bad request</h1>'), 'Une erreur est survenue'],
+  ]) {
+    test(`a refusal shows an error and skips the backup: ${name}`, async ({ page }) => {
+      const received = await mockEndpoints(page, { api });
+      await submitSheet(page);
+      await expectError(page, message);
+      expect(received.backup).toHaveLength(0);
+    });
+  }
+
+  test('the visitor sees an error and keeps the text when the backup fails too', async ({ page }) => {
+    const received = await mockEndpoints(page, { api: badGateway, backup: (route) => route.abort() });
+    await submitSheet(page);
+    await expectError(page, "n'a pas pu être envoyée");
+    expect(received.backup).toHaveLength(1);
+  });
+
+  test('the visitor sees an error when the backup answers an error', async ({ page }) => {
+    const received = await mockEndpoints(page, { api: badGateway, backup: answer(404, 'text/html', 'Not found') });
+    await submitSheet(page);
+    await expectError(page, "n'a pas pu être envoyée");
+    expect(received.backup).toHaveLength(1);
+  });
 });

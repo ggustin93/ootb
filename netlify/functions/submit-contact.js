@@ -1,5 +1,4 @@
 import { Api } from 'nocodb-sdk';
-import { tableAnswers } from '../lib/table-answers.js';
 
 // Configuration NocoDB - sécurisée car exécutée côté serveur uniquement
 const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://app.nocodb.com';
@@ -90,7 +89,8 @@ export const config = {
 
 export default async (request) => {
   if (request.method === 'GET') {
-    const success = await tableAnswers(initNocoDBApi(), NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_TABLE_ID);
+    // Sans appel à NocoDB : l'adresse est publique et l'offre NocoDB compte les appels
+    const success = Boolean(NOCODB_API_TOKEN);
     return Response.json({ success }, { status: success ? 200 : 503 });
   }
 
@@ -182,7 +182,7 @@ export default async (request) => {
           {
             success: false,
             message:
-              "Nous n'avons pas pu envoyer votre message. Veuillez vérifier votre connexion internet et réessayer. Si le problème persiste, contactez-nous par email.",
+              "Nous n'avons pas pu envoyer votre message. Veuillez réessayer plus tard. Si le problème persiste, contactez-nous par email.",
           },
           { status: 500 }
         );

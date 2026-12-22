@@ -1,6 +1,5 @@
 import { Api } from 'nocodb-sdk';
 import SibApiV3Sdk from 'sib-api-v3-sdk';
-import { tableAnswers } from '../lib/table-answers.js';
 
 // Configuration NocoDB - sécurisée car exécutée côté serveur uniquement
 const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://app.nocodb.com';
@@ -160,7 +159,8 @@ export const config = {
 
 export default async (request) => {
   if (request.method === 'GET') {
-    const success = await tableAnswers(initNocoDBApi(), NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_NEWSLETTER_TABLE_ID);
+    // Sans appel à NocoDB : l'adresse est publique et l'offre NocoDB compte les appels
+    const success = Boolean(NOCODB_API_TOKEN);
     return Response.json({ success }, { status: success ? 200 : 503 });
   }
 

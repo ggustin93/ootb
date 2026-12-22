@@ -1,12 +1,19 @@
-# Contrôle quotidien des formulaires : contact, newsletter et fiches atteignent-ils NocoDB ?
-# Échoue (→ e-mail GitHub) si l'un d'eux ne répond pas, après un second essai. N'écrit rien, n'utilise aucun secret.
+# Contrôle des formulaires contact, newsletter et fiches. Échoue (→ e-mail GitHub) si l'un d'eux ne répond pas.
+# Chaque jour : les trois fonctions démarrent-elles ? Aucun appel à NocoDB, aucun secret.
+# Chaque lundi : leurs tables NocoDB répondent-elles ? Trois appels sur le plafond mensuel de NocoDB.
 # Même limite que ssl-check.yml : GitHub désactive les workflows programmés après 60 j sans activité.
 name: Forms check
 
 on:
   schedule:
     - cron: "15 6 * * *"
+    - cron: "45 6 * * 1"
   workflow_dispatch:
+    inputs:
+      tables:
+        description: "Lire aussi les tables NocoDB (3 appels)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,4 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/check-forms.mjs
+      - if: github.event.schedule != '45 6 * * 1'
+        run: node scripts/check-forms.mjs
+      - if: ${{ !cancelled() && (github.event.schedule == '45 6 * * 1' || inputs.tables) }}
+        run: node scripts/check-nocodb-tables.mjs
+        env:
+          NOCODB_API_TOKEN: ${{ secrets.NOCODB_API_TOKEN }}

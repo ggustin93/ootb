@@ -9,6 +9,8 @@ import sharp from 'sharp';
 import dotenv from 'dotenv';
 import { Api } from 'nocodb-sdk';
 import { Poppler } from 'node-poppler';
+import { normalizeDay, organizeEventsByDay } from '../utils/festivalDays.js';
+import { shouldFetchNocoDB } from '../utils/nocodbBuild.js';
 
 // Charger les variables d'environnement
 dotenv.config();
@@ -211,47 +213,6 @@ function initNocoDBApi() {
   });
 }
 
-// Normaliser les valeurs de jour
-function normalizeDay(day) {
-  if (!day) return 'Mercredi'; // Valeur par défaut
-
-  // Gérer le cas où day est un nombre (0 = Les trois jours, 1 = Mercredi, 2 = Jeudi, 3 = Vendredi)
-  if (typeof day === 'number') {
-    switch (day) {
-      case 1:
-        return 'Mercredi';
-      case 2:
-        return 'Jeudi';
-      case 3:
-        return 'Vendredi';
-      case 0:
-        return 'Mercredi'; // Pour les trois jours, on met par défaut Mercredi
-      default:
-        return 'Mercredi';
-    }
-  }
-
-  // Gérer le cas où day est un objet (avec Title)
-  if (typeof day === 'object' && day !== null) {
-    if (day.Title) return normalizeDay(day.Title);
-    return 'Mercredi';
-  }
-
-  // Normaliser les valeurs "À définir" ou similaires
-  if (day === 'À définir' || day === 'A définir' || day === 'à définir' || day === 'a définir') {
-    return 'Mercredi';
-  }
-
-  // Vérifier si le jour est valide
-  if (DAYS.includes(day)) {
-    return day;
-  }
-
-  // Si le jour n'est pas reconnu, retourner la valeur par défaut
-  console.warn(`⚠️ Jour non reconnu: "${day}", utilisation de la valeur par défaut`);
-  return 'Mercredi';
-}
-
 // Formater l'heure au format HH:mm
 function formatTime(time) {
   if (!time) return 'À définir';
@@ -388,6 +349,11 @@ async function main() {
   try {
     console.log('🚀 Début de la génération des données du festival...');
 
+    if (!shouldFetchNocoDB()) {
+      console.log('⏭️ Build de test : programme du dépôt utilisé, NocoDB non consulté.');
+      return;
+    }
+
     // Lancer l'auto-test au début du build
     testCalculateEndTime();
 
@@ -415,6 +381,13 @@ async function main() {
     // Récupérer les conférences
     console.log('🎤 Récupération des conférences...');
     const conferencesResponse = await fetchConferences();
+
+    // Sans réponse de NocoDB, le programme et les images du dépôt restent en place :
+    // le site se construit avec les dernières données enregistrées, jamais avec un programme vide.
+    if (standsResponse.unavailable || ateliersResponse.unavailable || conferencesResponse.unavailable) {
+      console.warn('⚠️ NocoDB indisponible : programme du dépôt conservé.');
+      return;
+    }
 
     // Vérifier si des données ont changé
     const dataChanged = standsResponse.dataChanged || ateliersResponse.dataChanged || conferencesResponse.dataChanged;
@@ -459,7 +432,7 @@ async function main() {
 
     // Organiser les événements par jour
     console.log('📅 Organisation des événements par jour...');
-    const eventsByDay = organizeEventsByDay(eventsWithImages);
+    const eventsByDay = organizeEventsByDay(eventsWithImages, DAYS);
 
     // Générer le fichier JSON
     console.log('💾 Génération du fichier JSON...');
@@ -707,7 +680,7 @@ async function fetchStands() {
     }
 
     console.error('❌ Aucune donnée disponible pour les stands (ni API, ni cache)');
-    return { list: [], dataChanged: true }; // Indiquer un changement en cas d'erreur pour forcer la regénération
+    return { list: [], dataChanged: true, unavailable: true };
   }
 }
 
@@ -737,7 +710,7 @@ async function fetchAteliers() {
     }
 
     console.error('❌ Aucune donnée disponible pour les ateliers (ni API, ni cache)');
-    return { list: [], dataChanged: true };
+    return { list: [], dataChanged: true, unavailable: true };
   }
 }
 
@@ -767,7 +740,7 @@ async function fetchConferences() {
     }
 
     console.error('❌ Aucune donnée disponible pour les conférences (ni API, ni cache)');
-    return { list: [], dataChanged: true };
+    return { list: [], dataChanged: true, unavailable: true };
   }
 }
 
@@ -780,7 +753,7 @@ function convertStandsToEvents(stands) {
       const logo = logoFiles.length > 0 ? logoFiles[logoFiles.length - 1]?.signedUrl : null;
 
       // Normaliser le jour
-      const normalizedDay = normalizeDay(stand.Jours);
+      const normalizedDay = normalizeDay(stand.Jours, DAYS);
 
       // Gérer le cas où Espaces peut être null
       let location = 'À définir';
@@ -838,7 +811,7 @@ function convertAteliersToEvents(ateliers) {
       const speakerImage = atelier['Envoyez une photo de vous']?.[0]?.signedUrl || null;
 
       // Normaliser le jour
-      const normalizedDay = normalizeDay(atelier.Jours);
+      const normalizedDay = normalizeDay(atelier.Jours, DAYS);
 
       // Gérer les cas où les champs peuvent être null
       const time = formatTime(atelier.Heure);
@@ -905,7 +878,7 @@ function convertConferencesToEvents(conferences) {
       const speakerImage = conference['Envoyez une photo de vous']?.[0]?.signedUrl || null;
 
       // Normaliser le jour
-      const normalizedDay = normalizeDay(conference.Jours);
+      const normalizedDay = normalizeDay(conference.Jours, DAYS);
 
       // Déterminer le titre
       let title = '';
@@ -1330,147 +1303,6 @@ async function createPlaceholderImage(srcDir, publicDir, fileName, eventType, im
     console.error(`❌ Erreur lors de la création de l'image de remplacement: ${error.message}`);
     return null;
   }
-}
-
-// Organiser les événements par jour
-function organizeEventsByDay(events) {
-  const eventsByDay = {};
-
-  // Initialiser les jours
-  for (const day of DAYS) {
-    eventsByDay[day] = [];
-  }
-
-  // Créer des ensembles pour suivre les IDs déjà ajoutés par jour
-  const addedEventIdsByDay = {};
-  for (const day of DAYS) {
-    addedEventIdsByDay[day] = new Set();
-  }
-
-  // Séparer les stands des autres événements
-  const stands = events.filter((event) => event.type === 'Stands');
-  const otherEvents = events.filter((event) => event.type !== 'Stands');
-
-  // Fonction de comparaison pour le tri
-  const compareEvents = (a, b) => {
-    // Si un événement a une heure définie et l'autre non, celui avec l'heure définie passe en premier
-    if (a.time !== 'À définir' && b.time === 'À définir') return -1;
-    if (a.time === 'À définir' && b.time !== 'À définir') return 1;
-
-    // Si les deux événements ont une heure définie et différente de "À définir"
-    if (
-      a.time !== 'À définir' &&
-      b.time !== 'À définir' &&
-      a.time !== 'Tous les jours' &&
-      b.time !== 'Tous les jours'
-    ) {
-      return a.time.localeCompare(b.time);
-    }
-
-    // Si les deux sont "À définir", trier par type
-    if (a.type === b.type) return 0;
-    if (a.type === 'Conférences') return -1;
-    if (b.type === 'Conférences') return 1;
-    if (a.type === 'Ateliers') return -1;
-    if (b.type === 'Ateliers') return 1;
-    return 0;
-  };
-
-  // Ajouter les événements (hors stands) aux jours correspondants
-  for (const event of otherEvents) {
-    const normalizedDay = normalizeDay(event.day);
-    if (DAYS.includes(normalizedDay)) {
-      if (!addedEventIdsByDay[normalizedDay].has(event.id)) {
-        eventsByDay[normalizedDay].push({
-          ...event,
-          day: normalizedDay,
-        });
-        addedEventIdsByDay[normalizedDay].add(event.id);
-      } else {
-        console.warn(`⚠️ Doublon détecté et ignoré: ${event.id} (${event.title}) pour le jour ${normalizedDay}`);
-      }
-    }
-  }
-
-  // Ajouter une propriété shared aux stands pour indiquer qu'ils sont partagés entre les jours
-  const standsWithSharedFlag = stands.map((stand) => ({
-    ...stand,
-    time: 'Tous les jours',
-    shared: true, // Indicateur que l'événement est partagé entre les jours
-  }));
-
-  // Ajouter les stands seulement au jour "Mercredi" (le premier jour)
-  // On les ajoutera aux autres jours dans l'interface via DayFilter.astro
-  if (standsWithSharedFlag.length > 0) {
-    eventsByDay['Mercredi'] = [...eventsByDay['Mercredi'], ...standsWithSharedFlag];
-    console.log(`📊 ${standsWithSharedFlag.length} stands ajoutés uniquement au jour Mercredi`);
-  }
-
-  // Trier les événements de chaque jour
-  for (const day of DAYS) {
-    eventsByDay[day].sort(compareEvents);
-  }
-
-  // Compter les événements par type et par jour pour le débogage
-  const counts = {
-    total: 0,
-    stands: 0,
-    ateliers: 0,
-    conferences: 0,
-    byDay: {},
-  };
-
-  // Initialiser les compteurs par jour
-  for (const day of DAYS) {
-    counts.byDay[day] = {
-      total: eventsByDay[day].length,
-      stands: eventsByDay[day].filter((e) => e.type === 'Stands').length,
-      ateliers: eventsByDay[day].filter((e) => e.type === 'Ateliers').length,
-      conferences: eventsByDay[day].filter((e) => e.type === 'Conférences').length,
-    };
-  }
-
-  // Compter les événements uniques
-  const uniqueEvents = new Set();
-  const uniqueStands = new Set();
-  const uniqueAteliers = new Set();
-  const uniqueConferences = new Set();
-
-  Object.values(eventsByDay)
-    .flat()
-    .forEach((event) => {
-      const eventKey = `${event.type}-${event.id}`;
-      uniqueEvents.add(eventKey);
-
-      if (event.type === 'Stands') {
-        uniqueStands.add(event.id);
-      } else if (event.type === 'Ateliers') {
-        uniqueAteliers.add(event.id);
-      } else if (event.type === 'Conférences') {
-        uniqueConferences.add(event.id);
-      }
-    });
-
-  counts.stands = uniqueStands.size;
-  counts.ateliers = uniqueAteliers.size;
-  counts.conferences = uniqueConferences.size;
-  counts.total = counts.stands + counts.ateliers + counts.conferences;
-
-  // Afficher les statistiques
-  console.log('\n📊 Statistiques des événements :');
-  console.log(`Total: ${counts.total} événements uniques`);
-  console.log(`Stands: ${counts.stands}`);
-  console.log(`Ateliers: ${counts.ateliers}`);
-  console.log(`Conférences: ${counts.conferences}`);
-
-  console.log('\nRépartition par jour:');
-  for (const day of DAYS) {
-    console.log(
-      `${day}: ${counts.byDay[day].total} événements (${counts.byDay[day].stands} stands, ${counts.byDay[day].ateliers} ateliers, ${counts.byDay[day].conferences} conférences)`
-    );
-  }
-
-  return eventsByDay;
 }
 
 // Sauvegarder les événements dans un fichier JSON

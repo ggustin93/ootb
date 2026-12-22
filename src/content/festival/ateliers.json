@@ -21,10 +21,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire",
     "url": "https://unjeudansmaclasse.com/",
-    "contact": {
-      "email": "thibaut.quintens@actingames.com",
-      "phone": "+32 485 86 48 29"
-    },
     "status": "Publié"
   },
   {
@@ -49,10 +45,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.bookwidgets.com/fr",
-    "contact": {
-      "email": "dimitri@bookwidgets.com",
-      "phone": "0470043443"
-    },
     "status": "Publié"
   },
   {
@@ -77,10 +69,6 @@
     "level": "Maternelle-primaire et secondaire",
     "teachingType": "Enseignement ordinaire",
     "url": "https://abme.be         -        www.ammassado.com",
-    "contact": {
-      "email": "roxane.geerinckx@gmail.com",
-      "phone": "0472 04 08 15"
-    },
     "status": "Publié"
   },
   {
@@ -105,10 +93,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.Catsfamily.net",
-    "contact": {
-      "email": "contact@catsfamily.net",
-      "phone": "0033781171311"
-    },
     "status": "Publié"
   },
   {
@@ -133,10 +117,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.pedagokit.be",
-    "contact": {
-      "email": "isabelle@pedagokit.be",
-      "phone": "0478784089"
-    },
     "status": "Publié"
   },
   {
@@ -161,10 +141,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.apeda.be",
-    "contact": {
-      "email": "justine@apeda.be",
-      "phone": "0472699308"
-    },
     "status": "Publié"
   },
   {
@@ -189,10 +165,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.bibliosansfrontieres.be",
-    "contact": {
-      "email": "brieuc.tollenaere@bibliosansfrontieres.be",
-      "phone": "0472/65.43.41"
-    },
     "status": "Publié"
   },
   {
@@ -217,10 +189,6 @@
     "level": "Maternelle-primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.sixbricks.fr",
-    "contact": {
-      "email": "contact@sixbricks.fr",
-      "phone": "+33695975303"
-    },
     "status": "Publié"
   },
   {
@@ -245,10 +213,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "",
-    "contact": {
-      "email": "bertrand.mickael@hotmail.fr",
-      "phone": "+33622613386"
-    },
     "status": "Publié"
   },
   {
@@ -273,10 +237,6 @@
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
     "url": "www.coeurdonniere.com",
-    "contact": {
-      "email": "christellerasez@coeurdonniere.com",
-      "phone": "0472403756"
-    },
     "status": "Publié"
   }
 ]

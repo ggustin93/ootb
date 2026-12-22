@@ -441,11 +441,16 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
           },
           body: JSON.stringify(jsonData),
         })
-          .then((response) => response.json())
+          .then((response) => {
+            // Panne du serveur : traitée par le catch, comme une fonction injoignable
+            if (response.status >= 500) throw new Error('Service indisponible');
+            // Refus sans JSON (429 de l'hébergeur, par exemple) : message d'erreur, pas de copie de secours
+            return response.json().catch(() => ({ success: false }));
+          })
           .then((result) => {
             // console.log('📄 Données de réponse:', result);
 
-            if (result.success) {
+            if (result?.success) {
               // console.log('✅ Soumission réussie:', result);
 
               // Rediriger directement sans message
@@ -455,12 +460,25 @@ const mergedSocialLinks = socialLinks.length > 0 ? socialLinks : defaultSocialLi
               }
             } else {
               console.error('❌ Erreur lors de la soumission');
-              showError(result.message || "Une erreur est survenue lors de l'inscription.");
+              showError(result?.message || "Une erreur est survenue lors de l'inscription.");
             }
           })
           .catch(() => {
-            console.error('❌ Erreur lors de la soumission');
-            showError('Une erreur est survenue lors de la communication avec le serveur.');
+            // Copie de secours dans Netlify Forms, avec les données déjà validées (accord compris)
+            console.error('❌ Fonction indisponible, envoi via Netlify Forms');
+            const redirectUrl = form.getAttribute('action');
+            fetch(redirectUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+              body: new URLSearchParams(formData).toString(),
+            })
+              .then((response) => {
+                if (!response.ok) throw new Error('Netlify Forms indisponible');
+                window.location.href = redirectUrl;
+              })
+              .catch(() => {
+                showError('Une erreur est survenue lors de la communication avec le serveur.');
+              });
           });
       } catch {
         console.error('❌ Erreur lors de la soumission');

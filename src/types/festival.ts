@@ -19,10 +19,6 @@ export interface FestivalEvent {
   level?: string;
   teachingType?: string;
   url?: string;
-  contact?: {
-    email: string;
-    phone: string;
-  };
   status?: 'Publié' | 'A valider';
   theme?: string;
 }

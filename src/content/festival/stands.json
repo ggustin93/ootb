@@ -19,11 +19,7 @@
     "target": "Professeurs, parents et enfants",
     "level": "Maternelle-primaire et secondaire",
     "teachingType": "Enseignement ordinaire",
-    "url": "www.universitedepaix.org",
-    "contact": {
-      "email": "thibaultmathieu792@gmail.com",
-      "phone": "0475792751"
-    }
+    "url": "www.universitedepaix.org"
   },
   {
     "id": "stand-2",
@@ -45,11 +41,7 @@
     "target": "Professeurs, parents et enfants",
     "level": "Maternelle-primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
-    "url": "www.cliky.eu",
-    "contact": {
-      "email": "virginie.tyou@cliky.eu",
-      "phone": "0032477205088"
-    }
+    "url": "www.cliky.eu"
   },
   {
     "id": "stand-3",
@@ -71,11 +63,7 @@
     "target": "Professeurs, parents et enfants",
     "level": "Secondaire",
     "teachingType": "Enseignement ordinaire",
-    "url": "www.odysseeasbl.be",
-    "contact": {
-      "email": "direction@odysseeasbl.be",
-      "phone": "0476/26 19 98"
-    }
+    "url": "www.odysseeasbl.be"
   },
   {
     "id": "stand-4",
@@ -97,11 +85,7 @@
     "target": "Professionnels",
     "level": "Maternelle et primaire",
     "teachingType": "Enseignement ordinaire",
-    "url": "www.tradanim.be",
-    "contact": {
-      "email": "direction@tradanim.be",
-      "phone": "+32475941641"
-    }
+    "url": "www.tradanim.be"
   },
   {
     "id": "stand-5",
@@ -123,11 +107,7 @@
     "target": "Professeurs, parents et enfants",
     "level": "Maternelle et primaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
-    "url": "www.etoilium.com",
-    "contact": {
-      "email": "astrid@etoilium.com",
-      "phone": "+33663691082"
-    }
+    "url": "www.etoilium.com"
   },
   {
     "id": "stand-6",
@@ -149,11 +129,7 @@
     "target": "Professeurs",
     "level": "Maternelle-primaire et secondaire",
     "teachingType": "Enseignement ordinaire",
-    "url": "www.esf-scienceshumaines.fr",
-    "contact": {
-      "email": "sophie.courault@esf-scienceshumaines.fr",
-      "phone": "+33630496348"
-    }
+    "url": "www.esf-scienceshumaines.fr"
   },
   {
     "id": "stand-34",
@@ -175,11 +151,7 @@
     "target": "Professeurs, parents et enfants",
     "level": "Maternelle et primaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
-    "url": "www.apili.fr",
-    "contact": {
-      "email": "benjamin.stevens@apili.fr",
-      "phone": "+33.630.51.72.96"
-    }
+    "url": "www.apili.fr"
   },
   {
     "id": "stand-67",
@@ -201,11 +173,7 @@
     "target": "Professeurs, parents et enfants",
     "level": "Maternelle-primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
-    "url": "https://pedagovie.fr",
-    "contact": {
-      "email": "pedagovie@gmail.com",
-      "phone": "+33609613896"
-    }
+    "url": "https://pedagovie.fr"
   },
   {
     "id": "stand-100",
@@ -227,11 +195,7 @@
     "target": "Professeurs",
     "level": "Primaire et secondaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
-    "url": "www.interactif.be",
-    "contact": {
-      "email": "alainthiry@interactif.be",
-      "phone": "0478380335"
-    }
+    "url": "www.interactif.be"
   },
   {
     "id": "stand-133",
@@ -253,10 +217,6 @@
     "target": "Professeurs, parents et enfants",
     "level": "Maternelle et primaire",
     "teachingType": "Enseignement ordinaire et spécialisé",
-    "url": "www.callicephale.fr",
-    "contact": {
-      "email": "editions@callicephale.fr",
-      "phone": "0033646410900"
-    }
+    "url": "www.callicephale.fr"
   }
 ]

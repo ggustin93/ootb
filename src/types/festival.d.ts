@@ -16,10 +16,6 @@ export interface Event {
   speakerImage: string | null;
   tags: string[];
   website: string;
-  contact: {
-    email: string;
-    phone: string;
-  };
 }
 
 export type EventsByDay = Record<string, Event[]>;

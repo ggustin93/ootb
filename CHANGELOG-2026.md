@@ -10,8 +10,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 ### Formulaires
 
 - **Fiches pédagogiques** — Une adresse e-mail incomplète, un champ rempli seulement d'espaces ou une fiche trop longue sont signalés à la personne avant l'envoi. Auparavant, ces fiches étaient écartées sans message.
-- **Contact** — Si ni la base de données (NocoDB) ni la copie de secours (Netlify Forms) ne répondent, la personne voit un message et garde son texte.
-- **Accessibilité** — Les messages d'erreur de ces deux formulaires sont annoncés par les lecteurs d'écran.
+- **Accessibilité** — Les formulaires de contact et de soumission de fiches pédagogiques signalent leurs messages d'erreur aux lecteurs d'écran.
 
 Vérifié par des tests automatiques, sans envoi réel.
 

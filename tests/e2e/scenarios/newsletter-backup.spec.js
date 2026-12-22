@@ -62,6 +62,7 @@ test.describe('Newsletter sign-up', () => {
   for (const [name, api] of [
     ['unreachable', (route) => route.abort()],
     ['answers 502', badGateway],
+    ['answers 500 in JSON', answer(500, 'application/json', '{"success":false,"message":"Panne"}')],
   ]) {
     test(`the backup receives the sign-up when the function ${name}`, async ({ page }) => {
       const received = await mockEndpoints(page, { api });

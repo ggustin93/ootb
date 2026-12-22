@@ -378,6 +378,54 @@ async function run() {
   assert(onlyMessage(await postSheet('{illisible')), 'requête illisible : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet(undefined, 'GET')), 'GET : la réponse ne contient que le message');
 
+  // 8b. Sans jeton NocoDB : un envoi non enregistré n'est jamais confirmé, sauf en développement local
+  console.log('\n🧪 Sans jeton NocoDB');
+  delete process.env.NOCODB_API_TOKEN;
+  const assertOnlySimulatedLocally = async (name, call) => {
+    for (const [context, status] of [
+      [undefined, 500],
+      ['production', 500],
+      ['branch-deploy', 500],
+      ['dev', 200],
+    ]) {
+      if (context === undefined) delete process.env.CONTEXT;
+      else process.env.CONTEXT = context;
+      captureLogs();
+      const res = await call();
+      releaseLogs();
+      const { success, message } = JSON.parse(res.body);
+      assert(
+        res.statusCode === status && success === (status === 200) && message.length > 0,
+        `${name}, contexte ${context ?? 'inconnu'} → ${status}`
+      );
+    }
+    delete process.env.CONTEXT;
+  };
+  captureLogs();
+  const contactWithoutToken = caller((await import('../submit-contact.js?sans-jeton')).default);
+  releaseLogs();
+  await assertOnlySimulatedLocally('contact', () =>
+    contactWithoutToken({
+      httpMethod: 'POST',
+      body: JSON.stringify({ email: VISITOR_EMAIL, message: 'Un message inventé' }),
+    })
+  );
+
+  captureLogs();
+  const newsletterWithoutToken = caller((await import('../submit-newsletter.js?sans-jeton')).default);
+  releaseLogs();
+  await assertOnlySimulatedLocally('newsletter', () =>
+    newsletterWithoutToken({
+      httpMethod: 'POST',
+      body: JSON.stringify({ email: VISITOR_EMAIL, privacyAccepted: true }),
+    })
+  );
+
+  const { handler: sheetWithoutToken } = await import('../submit-pedagogical-sheet.js?sans-jeton');
+  await assertOnlySimulatedLocally('fiches', () =>
+    sheetWithoutToken({ httpMethod: 'POST', headers: { 'content-type': 'application/json' }, body: validSheet })
+  );
+
   // 9. Newsletter : se charge une fois empaquetée en CommonJS, comme sur Netlify
   console.log('\n🧪 Newsletter, empaquetée comme sur Netlify');
   const bundleDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ootb-fn-'));

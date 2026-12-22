@@ -9,8 +9,14 @@ const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', '
  */
 export function normalizeDay(day, days) {
   const value = typeof day === 'object' ? day?.Title : day;
-  const name = NOCODB_DAYS[value] ?? value;
-  return WEEKDAYS.includes(name) ? name : days[0];
+  const text = String(NOCODB_DAYS[value] || value || '').toLowerCase();
+  const weekday = WEEKDAYS.find((name) => text.includes(name.toLowerCase()));
+  if (weekday) return weekday;
+
+  if (text && !/définir|trois jours/.test(text)) {
+    console.warn(`⚠️ Jour non reconnu: "${text}", événement placé le ${days[0]}`);
+  }
+  return days[0];
 }
 
 // Organiser les événements par jour
@@ -62,7 +68,9 @@ export function organizeEventsByDay(events, days) {
     const normalizedDay = normalizeDay(event.day, days);
 
     if (!days.includes(normalizedDay)) {
-      console.warn(`⚠️ Événement écarté: ${event.id}, prévu le ${normalizedDay}, hors des dates du festival`);
+      console.warn(
+        `⚠️ Événement écarté: ${event.id} (${event.title}), prévu le ${normalizedDay}, hors des dates du festival`
+      );
       continue;
     }
 

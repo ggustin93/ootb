@@ -55,4 +55,21 @@ describe('normalizeDay', () => {
       assert.equal(normalizeDay(day, EDITION_2027), 'Mercredi');
     }
   });
+
+  it('reconnaît un jour malgré la casse, les espaces ou une date ajoutée', () => {
+    for (const day of ['mercredi', 'Mercredi ', 'Mercredi 30 septembre']) {
+      assert.equal(normalizeDay(day, EDITION_2027), 'Mercredi');
+    }
+    assert.equal(normalizeDay('vendredi', EDITION_2027), 'Vendredi');
+  });
+
+  it('signale un jour illisible, mais pas un jour à définir', (t) => {
+    const warn = t.mock.method(console, 'warn', () => {});
+
+    assert.equal(normalizeDay('A définir', EDITION_2027), 'Jeudi');
+    assert.equal(warn.mock.callCount(), 0);
+
+    assert.equal(normalizeDay('Merdredi', EDITION_2027), 'Jeudi');
+    assert.equal(warn.mock.callCount(), 1);
+  });
 });

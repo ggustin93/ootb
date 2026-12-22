@@ -5,6 +5,18 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.9] — 2026-12-22
+
+### Base de données et formulaires
+
+- **Appels à la base de données** — Le contrôle quotidien des formulaires ne consulte plus NocoDB ; ses tables sont vérifiées une fois par semaine. Avec la mise en ligne du site, cela ne prend qu'une petite part des 1 000 appels mensuels de l'offre gratuite.
+- **Formulaire des fiches pédagogiques** — Si la base de données ne répond pas, la fiche envoyée est gardée dans une copie de secours (Netlify Forms), comme pour le contact et la newsletter. Le message d'erreur ne met plus en cause la connexion de la personne.
+- **Mise en ligne** — Un accès refusé à la base de données arrête la mise en ligne au lieu de laisser d'anciennes données ; le site en ligne reste alors tel quel. Une panne passagère ou le plafond d'appels ne bloquent toujours pas vos enregistrements.
+
+**Fichiers modifiés** : `netlify/functions/`, `netlify/lib/`, `scripts/`, `src/scripts/`, `src/utils/`, `src/components/forms/`, `tests/`, `.github/workflows/forms-check.yml`, `package.json`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.8] — 2026-12-22
 
 ### Festival et mise en ligne

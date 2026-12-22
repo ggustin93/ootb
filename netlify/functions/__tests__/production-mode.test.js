@@ -48,6 +48,7 @@ function assert(condition, label) {
 // Faux NocoDB : note chaque requête reçue.
 const requests = [];
 let nocoDBFails = false;
+let nocoDBRedirects = false;
 const server = http.createServer((req, res) => {
   const request = { method: req.method, url: decodeURIComponent(req.url), body: '' };
   requests.push(request);
@@ -57,6 +58,10 @@ const server = http.createServer((req, res) => {
     // Faux Brevo : le contact existe déjà, puis il est déjà dans la liste.
     res.statusCode = 400;
     res.end(JSON.stringify({ code: 'duplicate_parameter', message: `Contact ${VISITOR_EMAIL} already in list` }));
+    return;
+  }
+  if (nocoDBRedirects && !req.url.startsWith('/ailleurs')) {
+    res.writeHead(302, { Location: '/ailleurs' }).end();
     return;
   }
   if (nocoDBFails) {
@@ -112,9 +117,14 @@ async function run() {
   // 1. Un GET sert au contrôle quotidien : il dit si la table répond, et rien d'autre
   const assertHealthCheck = async (name, call, tablePath) => {
     requests.length = 0;
+    logs.length = 0;
     captureLogs();
     const up = await call();
     releaseLogs();
+    assert(
+      !logs.some((l) => l.includes(SECRET_ROW.Email) || l.includes(SECRET_ROW.Message)),
+      `${name}, GET : aucune donnée dans les logs`
+    );
     assert(up.statusCode === 200 && up.body === '{"success":true}', `${name}, GET → 200, sans donnée`);
     const [query] = requests;
     assert(
@@ -124,6 +134,17 @@ async function run() {
     assert(
       /[?&]fields=Id(&|$)/.test(query.url) && query.url.includes('limit=1'),
       `${name}, GET : lit au plus un numéro`
+    );
+
+    nocoDBRedirects = true;
+    requests.length = 0;
+    captureLogs();
+    const redirected = await call();
+    releaseLogs();
+    nocoDBRedirects = false;
+    assert(
+      redirected.statusCode === 503 && requests.length === 1,
+      `${name}, redirection de NocoDB → 503, sans transmettre le jeton`
     );
 
     nocoDBFails = true;

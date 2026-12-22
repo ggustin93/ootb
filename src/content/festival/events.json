@@ -22,10 +22,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "perrine.bigot@gmail.com",
-        "phone": "0468131060"
-      },
       "status": "Publié"
     },
     {
@@ -50,10 +46,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.atzeo.com",
-      "contact": {
-        "email": "info@atzeo.com",
-        "phone": "+320472371242"
-      },
       "status": "Publié"
     },
     {
@@ -78,10 +70,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.ztl-editions.fr/",
-      "contact": {
-        "email": "communication@ztl-editions.fr",
-        "phone": "0604180211"
-      },
       "status": "Publié"
     },
     {
@@ -106,10 +94,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.donnemoideselles.com",
-      "contact": {
-        "email": "caroline.lesire@gmail.com",
-        "phone": "0477194988"
-      },
       "status": "Publié"
     },
     {
@@ -134,10 +118,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.evocation.be",
-      "contact": {
-        "email": "aurore.evocation@gmail.com et stephanie.evocation@gmail.com",
-        "phone": "0477/885215 et 0497/701347"
-      },
       "status": "Publié"
     },
     {
@@ -162,10 +142,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.peaceducation.org",
-      "contact": {
-        "email": "contact@peaceducation.org",
-        "phone": "0498517916"
-      },
       "status": "Publié"
     },
     {
@@ -190,10 +166,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.callicephale.fr",
-      "contact": {
-        "email": "editions@callicephale.fr",
-        "phone": "0033646410900"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -220,10 +192,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.pirouette-editions.fr",
-      "contact": {
-        "email": "contact@pirouette-editions.fr",
-        "phone": "+33 6 31 94 22 66"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -250,10 +218,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://www.editionsduricochet.com",
-      "contact": {
-        "email": "contact@editionsduricochet.com",
-        "phone": "+330145341262"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -280,10 +244,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.sixbricks.fr",
-      "contact": {
-        "email": "contact@sixbricks.fr ",
-        "phone": "+33 6 95 97 53 03"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -310,10 +270,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://abme.be  &   www.ammassado.com",
-      "contact": {
-        "email": "roxane.geerinckx@gmail.com",
-        "phone": "0472 04 08 15"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -340,10 +296,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.virages-formations.com",
-      "contact": {
-        "email": "bonjour@virages.org",
-        "phone": "0485473627"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -370,10 +322,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.mijade.be",
-      "contact": {
-        "email": "diane@mijade.be",
-        "phone": "0472 41 65 42"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -400,10 +348,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.artandfun.be",
-      "contact": {
-        "email": "celine@",
-        "phone": "0032477435449"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -430,10 +374,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.atzeo.com",
-      "contact": {
-        "email": "stephane.hoeben@skynet.be",
-        "phone": "0472 37 12 42"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -460,10 +400,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.gbgt.be",
-      "contact": {
-        "email": "christine.bedoret@gmail.com",
-        "phone": "0472 69 21 74"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -490,10 +426,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.asso-rop.com",
-      "contact": {
-        "email": "contact.reseaurop@gmail.com",
-        "phone": "0033635462984"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -520,10 +452,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.bayardmilan.be/",
-      "contact": {
-        "email": "c.latouche@bayard.be",
-        "phone": "024864106"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -550,10 +478,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "toutlemondelit@adeb.be",
-        "phone": "0473467298"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -580,10 +504,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.odysseeasbl.be",
-      "contact": {
-        "email": "direction@odysseeasbl.be",
-        "phone": "0476/26 19 98"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -610,10 +530,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.bookwidgets.com/fr",
-      "contact": {
-        "email": "dimitri@bookwidgets.com",
-        "phone": "0470043443"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -640,10 +556,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.ifpc-fwb.be",
-      "contact": {
-        "email": "celine.vandenbussche@ifpc-fwb.be",
-        "phone": "0498768863"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -670,10 +582,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://portail.siep.be/publication",
-      "contact": {
-        "email": "Fabienne.effinier@siep.be",
-        "phone": "0472-793081"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -700,10 +608,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.erasmusplus-fr.be/",
-      "contact": {
-        "email": "melanie.mignot@aef-europe.be",
-        "phone": "02/542.62.73."
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -730,10 +634,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.etoilium.com",
-      "contact": {
-        "email": "astrid@etoilium.com",
-        "phone": "0663691082"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -760,10 +660,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.editions-retz.com/",
-      "contact": {
-        "email": "plambin@editions-retz.com",
-        "phone": "06 12 04 63 05"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -790,10 +686,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "http://www.catsfamily.net",
-      "contact": {
-        "email": "contact@catsfamily.net",
-        "phone": "0033781171311"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -820,10 +712,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.resonanceasbl.be",
-      "contact": {
-        "email": "virginie.goethals@resonanceasbl.be",
-        "phone": "0478/641 657"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -850,10 +738,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.gaisavoir.be",
-      "contact": {
-        "email": "roland@gaisavoir.be",
-        "phone": "0495/304642"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -880,10 +764,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.coeurdonniere.com",
-      "contact": {
-        "email": "christellerasez@coeurdonniere.com",
-        "phone": "0472/40.37.56"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -910,10 +790,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.bibliosansfrontieres.be",
-      "contact": {
-        "email": "philippe.courtois@bibliosansfrontieres.be",
-        "phone": "0484296024"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -940,10 +816,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.ecoledesreflexes.com",
-      "contact": {
-        "email": "teamreflexeskra@gmail.com",
-        "phone": "0470752441"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -970,10 +842,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.nathan.fr/",
-      "contact": {
-        "email": "jverite@nathan.fr\r\n",
-        "phone": "06 22 35 09 83"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1000,10 +868,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.ouad.be",
-      "contact": {
-        "email": "info@ouad.be",
-        "phone": "0470934600"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1030,10 +894,6 @@
       "level": "Maternelle",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.lesprepasdemathilde.com",
-      "contact": {
-        "email": "sam@lesprepasdemathilde.com",
-        "phone": "+32498203760"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1060,10 +920,6 @@
       "level": "Primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.AbracadaMath.com",
-      "contact": {
-        "email": "abracadamath@gmail.com",
-        "phone": "0475216734"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1090,10 +946,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.esf-scienceshumaines.fr",
-      "contact": {
-        "email": "sophie.courault@esf-scienceshumaines.fr",
-        "phone": "+33630496348"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1120,10 +972,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://technofuturtic.be/",
-      "contact": {
-        "email": "enseignement@technofuturtic.be",
-        "phone": "+32 71 25 49 60"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1150,10 +998,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://organisationsdejeunesse.be/",
-      "contact": {
-        "email": "support@relie-f.be",
-        "phone": "0488249584"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1180,10 +1024,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.plantentuinmeise.be/fr/education-dyz9",
-      "contact": {
-        "email": "eline.botte@jardinbotaniquemeise.be",
-        "phone": "0499/70.74.67"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1210,10 +1050,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.lesabs.be",
-      "contact": {
-        "email": "guenola.dl@lesabs.be",
-        "phone": "0476051827"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1240,10 +1076,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.formy.be/",
-      "contact": {
-        "email": "victor@formy.be",
-        "phone": "0490452401"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1270,10 +1102,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://acces-editions.com/",
-      "contact": {
-        "email": "sandrine@acces-editions.com",
-        "phone": "06 12 67 75 16"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1300,10 +1128,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "asblcoeuracorps.net",
-      "contact": {
-        "email": "asblcoeuracorps@gmail.Com",
-        "phone": "0491284529"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1330,10 +1154,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.poncelet-signalisation.be",
-      "contact": {
-        "email": "cleo@poncelet-signalisation.be",
-        "phone": "0496434371"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1360,10 +1180,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "pourpenser.fr",
-      "contact": {
-        "email": "editions@pourpenser.com",
-        "phone": "(33)0699601510"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1390,10 +1206,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.evocation.be",
-      "contact": {
-        "email": "aurore.evocation@gmail.com et stephanie.evocation@gmail.com",
-        "phone": "0477/88.52.15 et 0497/70.13.47"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1420,10 +1232,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://esero.be/fr/",
-      "contact": {
-        "email": "giulia.esposito@lascientotheque.be",
-        "phone": "0477312369"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1450,10 +1258,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://archipel.be",
-      "contact": {
-        "email": "epirondeau@archipel.be",
-        "phone": "0483295486"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1480,10 +1284,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "coj.be",
-      "contact": {
-        "email": "conseillere.pedagogique@coj.be",
-        "phone": "0472/47.20.79"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1510,10 +1310,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.apeda.be",
-      "contact": {
-        "email": "geoffroy@apeda.be",
-        "phone": "0497508914"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1540,10 +1336,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://kokorolingua.fr/",
-      "contact": {
-        "email": "nathalie@kokorolingua.com",
-        "phone": "+33 1 84 80 16 88"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1570,10 +1362,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://classcontact.be/",
-      "contact": {
-        "email": "magali@classcontact.be",
-        "phone": "+32 475 67 25 50"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1600,10 +1388,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.fnp-edition.com",
-      "contact": {
-        "email": "gilles.marionex@patro.be",
-        "phone": "0485320145"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1630,10 +1414,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.idema.com",
-      "contact": {
-        "email": "thomas.mormont@idema.com",
-        "phone": "+32486711025"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1660,10 +1440,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.lesideesbleues.be",
-      "contact": {
-        "email": "geninbertrand@gmail.com",
-        "phone": "0491591552"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1690,10 +1466,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.ebla-editions.fr",
-      "contact": {
-        "email": "info@ebla-editions.fr",
-        "phone": "0033674479019"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1720,10 +1492,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://liguedesfamilles.be/prix-bernard-versele",
-      "contact": {
-        "email": "h.bougaud@liguedesfamilles.be",
-        "phone": " 0478/960.849"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1750,10 +1518,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.formationsrepere.be/",
-      "contact": {
-        "email": "secretariat@formationsrepere.be",
-        "phone": "0470 018 903"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1780,10 +1544,6 @@
       "level": "Maternelle",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://plumeetpapote.com/",
-      "contact": {
-        "email": "plumeetpapote@gmail.com",
-        "phone": "0033630273890"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1810,10 +1570,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://egle-network.eu/",
-      "contact": {
-        "email": "direction@egle-network.eu",
-        "phone": "+32472865789"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1840,10 +1596,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.bricolotherapie.com",
-      "contact": {
-        "email": "laplaze.sophie@wanadoo.fr",
-        "phone": "06 77 18 98 40"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1870,10 +1622,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://ernest-et-celestine.com/",
-      "contact": {
-        "email": "nems07@hotmail.com",
-        "phone": "0484719505"
-      },
       "status": "Publié",
       "theme": "",
       "shared": true
@@ -1902,10 +1650,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.meirieu.com",
-      "contact": {
-        "email": "philippe.meirieu@orange.fr",
-        "phone": "00 33 6 33 20 89 63"
-      },
       "status": "Publié"
     },
     {
@@ -1930,10 +1674,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://unjeudansmaclasse.com/",
-      "contact": {
-        "email": "thibaut.quintens@actingames.com",
-        "phone": "+32 485 86 48 29"
-      },
       "status": "Publié"
     },
     {
@@ -1958,10 +1698,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.sophievandenplas.be",
-      "contact": {
-        "email": "sophie@outofthebooks.com",
-        "phone": "0476462425"
-      },
       "status": "Publié"
     },
     {
@@ -1986,10 +1722,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.atzeo.com",
-      "contact": {
-        "email": "info@atzeo.com",
-        "phone": "0472371244"
-      },
       "status": "Publié"
     },
     {
@@ -2014,10 +1746,6 @@
       "level": "Primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.bibliosansfrontieres.be/",
-      "contact": {
-        "email": "brieuc.tollenaere@bibliosansfrontieres.be",
-        "phone": "0472/65.43.41"
-      },
       "status": "Publié"
     },
     {
@@ -2042,10 +1770,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.bookwidgets.com/fr",
-      "contact": {
-        "email": "dimitri@bookwidgets.com",
-        "phone": "0470043443"
-      },
       "status": "Publié"
     },
     {
@@ -2070,10 +1794,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.odysseeasbl.be",
-      "contact": {
-        "email": "direction@odysseeasbl.be",
-        "phone": "0476/26 19 98"
-      },
       "status": "Publié"
     },
     {
@@ -2098,10 +1818,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.teluq.ca/siteweb/univ/sbissonn.html",
-      "contact": {
-        "email": "steve.bissonnette@teluq.ca",
-        "phone": "Professeur Université TÉLUQ, Canada"
-      },
       "status": "Publié"
     },
     {
@@ -2126,10 +1842,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.formationsrepere.be/",
-      "contact": {
-        "email": "secretariat@formationsrepere.be",
-        "phone": "0470018903"
-      },
       "status": "Publié"
     },
     {
@@ -2154,10 +1866,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://abme.be         -        www.ammassado.com",
-      "contact": {
-        "email": "roxane.geerinckx@gmail.com",
-        "phone": "0472 04 08 15"
-      },
       "status": "Publié"
     },
     {
@@ -2182,10 +1890,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.bricolotherapie.com",
-      "contact": {
-        "email": "laplaze.sophie@wanadoo.fr",
-        "phone": "0677189840"
-      },
       "status": "Publié"
     },
     {
@@ -2210,10 +1914,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.mbompenza.com",
-      "contact": {
-        "email": "mbo.mpenza@mmperformance.be",
-        "phone": "+32484818878"
-      },
       "status": "Publié"
     },
     {
@@ -2238,10 +1938,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "www.randersstatsskole.dk",
-      "contact": {
-        "email": "cs@randersstatsskole.dk",
-        "phone": "0045 86 41 08 44"
-      },
       "status": "Publié"
     },
     {
@@ -2266,10 +1962,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.Catsfamily.net",
-      "contact": {
-        "email": "contact@catsfamily.net",
-        "phone": "0033781171311"
-      },
       "status": "Publié"
     },
     {
@@ -2294,10 +1986,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "c.depuydt@epsylon.be",
-        "phone": "0478961817"
-      },
       "status": "Publié"
     },
     {
@@ -2322,10 +2010,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.virages-consultations.com",
-      "contact": {
-        "email": "bonjour@virages.org",
-        "phone": "0485473627"
-      },
       "status": "Publié"
     },
     {
@@ -2350,10 +2034,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.ilios.be",
-      "contact": {
-        "email": "ikotsou.pro@gmail.com",
-        "phone": "0477194988"
-      },
       "status": "Publié"
     },
     {
@@ -2378,10 +2058,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.pedagokit.be",
-      "contact": {
-        "email": "isabelle@pedagokit.be",
-        "phone": "0478784089"
-      },
       "status": "Publié"
     },
     {
@@ -2406,10 +2082,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.isabellebary.be",
-      "contact": {
-        "email": "isabelle.bary@skynet.be",
-        "phone": "00 32 475 65 23 25"
-      },
       "status": "Publié"
     },
     {
@@ -2434,10 +2106,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "philippe.tremblay@fse.ulaval.ca",
-        "phone": "0465975176"
-      },
       "status": "Publié"
     },
     {
@@ -2462,10 +2130,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://edu-lab.be/",
-      "contact": {
-        "email": "jonathan.ponsard@technofuturtic.be",
-        "phone": "0496428724"
-      },
       "status": "Publié"
     }
   ],
@@ -2492,10 +2156,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://outofthebooks.com/appel-a-projets/",
-      "contact": {
-        "email": "sophie@outofthebooks.com",
-        "phone": "0476462425"
-      },
       "status": "Publié"
     },
     {
@@ -2520,10 +2180,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.apeda.be",
-      "contact": {
-        "email": "justine@apeda.be",
-        "phone": "0472699308"
-      },
       "status": "Publié"
     },
     {
@@ -2548,10 +2204,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.meirieu.com",
-      "contact": {
-        "email": "philippe.meirieu@orange.fr",
-        "phone": "00 33 6 33 20 89 63"
-      },
       "status": "Publié"
     },
     {
@@ -2576,10 +2228,6 @@
       "level": "Maternelle et primaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.perspectivautisme.com/",
-      "contact": {
-        "email": "nastasia.blaise@gmail.com",
-        "phone": "0497530422"
-      },
       "status": "Publié"
     },
     {
@@ -2604,10 +2252,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.boiteapsy.com",
-      "contact": {
-        "email": "ariane@boiteapsy.com",
-        "phone": "450-704-4441 ou 0472 37 12 42 (Stéphane)"
-      },
       "status": "Publié"
     },
     {
@@ -2632,10 +2276,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.bibliosansfrontieres.be",
-      "contact": {
-        "email": "brieuc.tollenaere@bibliosansfrontieres.be",
-        "phone": "0472/65.43.41"
-      },
       "status": "Publié"
     },
     {
@@ -2660,10 +2300,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "bertrand.mickael@hotmail.fr",
-        "phone": "+3362613386"
-      },
       "status": "Publié"
     },
     {
@@ -2688,10 +2324,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://www.teluq.ca/siteweb/univ/sbissonn.html",
-      "contact": {
-        "email": "steve.bissonnette@teluq.ca",
-        "phone": "Professeur Université TÉLUQ, Canada"
-      },
       "status": "Publié"
     },
     {
@@ -2716,10 +2348,6 @@
       "level": "Secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "",
-      "contact": {
-        "email": "vero.maon@gmail.com",
-        "phone": "0488111421"
-      },
       "status": "Publié"
     },
     {
@@ -2744,10 +2372,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.sixbricks.fr",
-      "contact": {
-        "email": "contact@sixbricks.fr",
-        "phone": "+33695975303"
-      },
       "status": "Publié"
     },
     {
@@ -2772,10 +2396,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.ecoledesreflexes.com",
-      "contact": {
-        "email": "teamreflexeskra@gmail.com",
-        "phone": "0470 75 24 41"
-      },
       "status": "Publié"
     },
     {
@@ -2800,10 +2420,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.resonanceasbl.be",
-      "contact": {
-        "email": "virginie.goethals@resonanceasbl.be",
-        "phone": "022302606"
-      },
       "status": "Publié"
     },
     {
@@ -2828,10 +2444,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "https://edu-lab.be/",
-      "contact": {
-        "email": "jessicadejas@gmail.com",
-        "phone": "0495854775"
-      },
       "status": "Publié"
     },
     {
@@ -2856,10 +2468,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "bertrand.mickael@hotmail.fr",
-        "phone": "+33622613386"
-      },
       "status": "Publié"
     },
     {
@@ -2884,10 +2492,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.boiteapsy.com",
-      "contact": {
-        "email": "ariane@boiteapsy.cum",
-        "phone": "450-704-4441 ou 0472371242 (StéPhane H.)"
-      },
       "status": "Publié"
     },
     {
@@ -2912,10 +2516,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "",
-      "contact": {
-        "email": "toutlemondelit@adeb.be",
-        "phone": "0473467298"
-      },
       "status": "Publié"
     },
     {
@@ -2940,10 +2540,6 @@
       "level": "Maternelle-primaire et secondaire",
       "teachingType": "Enseignement ordinaire",
       "url": "https://unjeudansmaclasse.com/",
-      "contact": {
-        "email": "thibaut.quintens@actingames.com",
-        "phone": "+32 485 86 48 29"
-      },
       "status": "Publié"
     },
     {
@@ -2968,10 +2564,6 @@
       "level": "Primaire et secondaire",
       "teachingType": "Enseignement ordinaire et spécialisé",
       "url": "www.coeurdonniere.com",
-      "contact": {
-        "email": "christellerasez@coeurdonniere.com",
-        "phone": "0472403756"
-      },
       "status": "Publié"
     }
   ]

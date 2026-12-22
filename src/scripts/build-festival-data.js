@@ -821,10 +821,6 @@ function convertStandsToEvents(stands) {
         level,
         teachingType,
         url: website,
-        contact: {
-          email: stand.Email || '',
-          phone: stand.GSM || '',
-        },
         status,
         theme,
       };
@@ -893,10 +889,6 @@ function convertAteliersToEvents(ateliers) {
         level,
         teachingType,
         url: website,
-        contact: {
-          email: atelier.Email || '',
-          phone: atelier.GSM || '',
-        },
         status,
       };
     })
@@ -989,10 +981,6 @@ function convertConferencesToEvents(conferences) {
         level,
         teachingType,
         url: website,
-        contact: {
-          email: conference.Email || '',
-          phone: conference.GSM || '',
-        },
         status,
       };
     })

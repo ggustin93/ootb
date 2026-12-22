@@ -14,7 +14,7 @@
     "start": "astro dev",
     "build": "npx tinacms build && astro build",
     "build:netlify": "NETLIFY=true NODE_ENV=production npm run clean && npm run optimize:prebuild && npx tinacms build --skip-cloud-checks && astro build --silent",
-    "optimize:prebuild": "node src/scripts/build-festival-data.js && node src/scripts/build-fiches-pedagogiques.js",
+    "optimize:prebuild": "node src/scripts/build-festival-data.js --force-images && node src/scripts/build-fiches-pedagogiques.js",
     "preview": "astro preview",
     "astro": "astro",
     "check": "npm run check:astro && npm run check:eslint && npm run check:prettier",

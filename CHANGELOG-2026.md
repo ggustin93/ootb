@@ -7,13 +7,13 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ## [1.5.8] — 2026-12-22
 
-### Festival
+### Festival et mise en ligne
 
-- **Dates du festival** — Le site se met de nouveau en ligne quelles que soient les dates saisies dans l'espace d'édition. Les stands étaient toujours rangés au mercredi : avec une édition du jeudi au vendredi, vos modifications restaient hors ligne.
-- **Programme et fiches pédagogiques** — Si la base de données (NocoDB) ne répond pas, le site se met quand même en ligne, avec le dernier programme et les dernières fiches enregistrés. Vos modifications de pages ne sont plus bloquées.
-- **Appels à la base de données** — Seule la mise en ligne du site consulte NocoDB ; les versions de test utilisent une copie. Une page technique inutilisée, qui consultait aussi NocoDB à chaque construction du site, est retirée. L'offre gratuite de NocoDB limite ces appels à 1 000 par mois.
+- **Dates du festival** — Le programme s'adapte aux dates saisies dans l'espace d'édition, pour une édition de deux ou de trois jours. Les dates 2027, du jeudi au vendredi, sont en ligne.
+- **Mise en ligne de vos modifications** — Vos enregistrements se publient même si la base de données (NocoDB) ne répond pas : le site garde alors le dernier programme et les dernières fiches enregistrés.
+- **Base de données** — Seule la mise en ligne du site consulte NocoDB ; les versions de test utilisent une copie. L'offre gratuite de NocoDB limite ces appels à 1 000 par mois.
 
-**Fichiers modifiés** : `src/scripts/`, `src/utils/`, `src/pages/api/`, `src/hooks/`, `src/content/festival/events.json`, `public/images/events/`, `tests/`, `.github/workflows/actions.yaml`, `CHANGELOG-2026.md`
+**Fichiers modifiés** : `src/scripts/`, `src/utils/`, `src/pages/api/`, `src/hooks/`, `scripts/`, `src/content/festival/events.json`, `public/images/events/`, `tests/`, `.github/workflows/actions.yaml`, `CHANGELOG-2026.md`
 
 ---
 

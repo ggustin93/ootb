@@ -643,7 +643,8 @@ async function fetchAllTableRows(api, tableId, queryParamsBase, dataType) {
         isLastPage = true; // Forcer la sortie
       }
     } catch (error) {
-      console.error(`❌ Erreur lors de la récupération de la page ${currentPage + 1} pour ${dataType}:`, error);
+      // Message seul : l'objet d'erreur axios contient le header xc-token
+      console.error(`❌ Erreur lors de la récupération de la page ${currentPage + 1} pour ${dataType}:`, error.message);
       // Décider s'il faut arrêter ou continuer en cas d'erreur sur une page
       // Pour l'instant, on arrête pour éviter des données partielles non détectées
       throw new Error(`Erreur API NocoDB pour ${dataType} page ${currentPage + 1}: ${error.message}`);

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { Api } from 'nocodb-sdk';
 import slugify from 'slugify';
-import { shouldFetchNocoDB } from '../utils/nocodbBuild.js';
+import { isNocoDBOutage, shouldFetchNocoDB } from '../utils/nocodbBuild.js';
 
 // Charger les variables d'environnement
 dotenv.config();
@@ -584,7 +584,7 @@ async function main() {
   console.log('🚀 Démarrage de la génération des fiches pédagogiques...');
 
   if (!shouldFetchNocoDB()) {
-    console.log('⏭️ Build de test : fiches du dépôt utilisées, NocoDB non consulté.');
+    console.log('⏭️ Fiches du dépôt utilisées, NocoDB non consulté (NOCODB_FETCH=true pour le lire).');
     return;
   }
 
@@ -593,6 +593,8 @@ async function main() {
   try {
     fiches = await fetchFichesPedagogiques();
   } catch (error) {
+    // Jeton refusé, vue introuvable : le build s'arrête plutôt que de garder d'anciennes fiches
+    if (!isNocoDBOutage(error)) throw error;
     // Message seul : l'objet d'erreur axios contient le header xc-token
     console.warn('⚠️ NocoDB indisponible : fiches du dépôt conservées.', error.message);
     return;

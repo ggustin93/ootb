@@ -10,7 +10,7 @@ import dotenv from 'dotenv';
 import { Api } from 'nocodb-sdk';
 import { Poppler } from 'node-poppler';
 import { normalizeDay, organizeEventsByDay } from '../utils/festivalDays.js';
-import { shouldFetchNocoDB } from '../utils/nocodbBuild.js';
+import { isNocoDBOutage, shouldFetchNocoDB } from '../utils/nocodbBuild.js';
 
 // Charger les variables d'environnement
 dotenv.config();
@@ -350,7 +350,7 @@ async function main() {
     console.log('🚀 Début de la génération des données du festival...');
 
     if (!shouldFetchNocoDB()) {
-      console.log('⏭️ Build de test : programme du dépôt utilisé, NocoDB non consulté.');
+      console.log('⏭️ Programme du dépôt utilisé, NocoDB non consulté (NOCODB_FETCH=true pour le lire).');
       return;
     }
 
@@ -360,12 +360,7 @@ async function main() {
     // Créer les répertoires nécessaires
     await createDirectories();
 
-    // Réinitialiser les fichiers JSON si l'option reset est activée
     const args = process.argv.slice(2);
-    if (args.includes('--reset')) {
-      await resetJsonFiles();
-      console.log('🗑️ Réinitialisation des fichiers JSON effectuée.');
-    }
 
     // Récupérer les données depuis NocoDB
     console.log('📊 Récupération des données depuis NocoDB...');
@@ -387,6 +382,12 @@ async function main() {
     if (standsResponse.unavailable || ateliersResponse.unavailable || conferencesResponse.unavailable) {
       console.warn('⚠️ NocoDB indisponible : programme du dépôt conservé.');
       return;
+    }
+
+    // Après la lecture seulement : sans réponse de NocoDB, --reset ne doit rien effacer
+    if (args.includes('--reset')) {
+      await resetJsonFiles();
+      console.log('🗑️ Réinitialisation des fichiers JSON effectuée.');
     }
 
     // Vérifier si des données ont changé
@@ -447,7 +448,8 @@ async function main() {
 
     console.log('✅ Génération des données statiques terminée !');
   } catch (error) {
-    console.error('❌ Erreur lors de la génération des données:', error);
+    // Message seul : l'objet d'erreur axios contient le header xc-token
+    console.error('❌ Erreur lors de la génération des données:', error.message);
     process.exit(1);
   }
 }
@@ -647,7 +649,7 @@ async function fetchAllTableRows(api, tableId, queryParamsBase, dataType) {
       console.error(`❌ Erreur lors de la récupération de la page ${currentPage + 1} pour ${dataType}:`, error.message);
       // Décider s'il faut arrêter ou continuer en cas d'erreur sur une page
       // Pour l'instant, on arrête pour éviter des données partielles non détectées
-      throw new Error(`Erreur API NocoDB pour ${dataType} page ${currentPage + 1}: ${error.message}`);
+      throw new Error(`Erreur API NocoDB pour ${dataType} page ${currentPage + 1}: ${error.message}`, { cause: error });
     }
   }
 
@@ -669,6 +671,8 @@ async function fetchStands() {
     return { list: allStands, dataChanged: dataChanged };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des stands depuis l'API:", error.message);
+    // Jeton refusé, table introuvable : le build s'arrête plutôt que de garder d'anciennes données
+    if (!isNocoDBOutage(error)) throw error;
 
     // Fallback: utiliser les données en cache si disponibles
     console.warn('⚠️ Tentative de chargement depuis le cache...');
@@ -699,6 +703,8 @@ async function fetchAteliers() {
     return { list: allAteliers, dataChanged: dataChanged };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des ateliers depuis l'API:", error.message);
+    // Jeton refusé, table introuvable : le build s'arrête plutôt que de garder d'anciennes données
+    if (!isNocoDBOutage(error)) throw error;
 
     // Fallback: utiliser les données en cache si disponibles
     console.warn('⚠️ Tentative de chargement depuis le cache...');
@@ -729,6 +735,8 @@ async function fetchConferences() {
     return { list: allConferences, dataChanged: dataChanged };
   } catch (error) {
     console.error("❌ Erreur lors de la récupération des conférences depuis l'API:", error.message);
+    // Jeton refusé, table introuvable : le build s'arrête plutôt que de garder d'anciennes données
+    if (!isNocoDBOutage(error)) throw error;
 
     // Fallback: utiliser les données en cache si disponibles
     console.warn('⚠️ Tentative de chargement depuis le cache...');

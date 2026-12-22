@@ -1,0 +1,27 @@
+# Contrôle quotidien des formulaires : fonctions du site et accès à NocoDB.
+# Échoue (→ e-mail GitHub) si un point ne répond pas comme prévu, après un second essai.
+# FORMS_CHECK_EMAIL : adresse de contrôle, déjà inscrite à la newsletter. Une requête à son nom ne crée aucune ligne.
+# Même limite que ssl-check.yml : GitHub désactive les workflows programmés après 60 j sans activité.
+name: Forms check
+
+on:
+  schedule:
+    - cron: "15 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/check-forms.mjs
+        env:
+          NOCODB_API_TOKEN: ${{ secrets.NOCODB_API_TOKEN }}
+          FORMS_CHECK_EMAIL: ${{ secrets.FORMS_CHECK_EMAIL }}

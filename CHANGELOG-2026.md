@@ -5,25 +5,42 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.3] — 2026-12-22
+
+### Newsletter : une copie de secours
+
+- **Les inscriptions sont gardées même en cas de panne** — Si l'enregistrement habituel ne répond pas, le formulaire envoie l'inscription à l'hébergeur du site (Netlify Forms), qui la conserve. Je peux ensuite l'ajouter à votre liste.
+- **Rien ne change pour vos visiteurs** — Le formulaire et la page de remerciement restent les mêmes.
+
+### Journal des interventions
+
+- **Textes relus** — Plusieurs entrées sont plus claires et plus précises, notamment sur la newsletter et les vérifications effectuées.
+
+**Fichiers modifiés** : `src/components/sections/NewsletterSection.astro`, `src/scripts/build-festival-data.js`, `src/types/festival.ts`, `src/types/festival.d.ts`, `src/content/festival/*.json`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.2] — 2026-12-21
+
+### Une action de votre part : créer une clé Brevo (deux minutes)
+
+- **Pourquoi** — La clé qui relie le site à Brevo doit être renouvelée, pour que les inscriptions arrivent aussi dans votre liste Brevo. Depuis le rétablissement du formulaire, chaque inscription est enregistrée dans NocoDB.
+- **Comment** — Dans Brevo, ouvrez « SMTP et API », puis « Clés API », et créez une nouvelle clé. Elle s'utilise comme un mot de passe : convenons ensemble d'un moyen sûr de me la transmettre.
+- **Ensuite** — Je la mets en place, je vérifie qu'une inscription arrive dans la liste, et je complète cette liste avec les abonnés enregistrés dans NocoDB.
 
 ### Formulaires du site
 
 - **L'inscription à la newsletter est rétablie** — Le formulaire enregistre de nouveau chaque adresse dans la table des abonnés. C'est vérifié sur le site, avec une inscription de test retirée ensuite.
 - **Inviter vos visiteurs à s'inscrire** — Les inscriptions tentées pendant l'interruption n'ont pas été enregistrées. Pour ne perdre personne, je vous propose un rappel sur le site et sur vos réseaux. Je prépare le texte et l'annonce si vous le souhaitez.
-- **Formulaires de contact et de newsletter mieux protégés** — Ils n'acceptent plus que l'envoi du formulaire lui-même. Chaque adresse est vérifiée avant d'être enregistrée, et le site donne la même réponse que l'adresse soit nouvelle ou déjà inscrite.
+- **Formulaires de contact et de newsletter mieux protégés** — Ils n'acceptent plus que l'envoi du formulaire lui-même. Pour la newsletter, l'adresse est aussi vérifiée, et le site donne la même réponse qu'elle soit nouvelle ou déjà inscrite.
 - **Une personne déjà abonnée garde sa fiche** — Si elle se réinscrit, aucun doublon n'est créé et sa date d'inscription d'origine est conservée.
 - **Contrôles automatiques** — De nouveaux tests vérifient ces deux formulaires avant chaque mise en ligne.
 
-### NocoDB : incident du 16 décembre
+### NocoDB : vos données et la reconnexion
 
-- **D'après NocoDB, vos données n'ont pas été consultées** — NocoDB, le service qui héberge les tables du festival et des formulaires, a subi une intrusion le 16 décembre et a publié son rapport le 18. D'après ce rapport, aucun enregistrement n'a été lu ni modifié, et ni les mots de passe ni les clés d'accès n'ont été pris. NocoDB a écrit personnellement aux comptes concernés : si vous n'avez reçu que l'annonce générale, le vôtre ne l'est pas.
+- **D'après NocoDB, vos données n'ont pas été consultées** — NocoDB, le service qui héberge les tables du festival et des formulaires, a subi une intrusion le 16 décembre et a publié son rapport le 18. D'après ce rapport, aucun enregistrement n'a été lu ni modifié, et ni les mots de passe ni les clés d'accès n'ont été pris. NocoDB a écrit personnellement aux comptes concernés. Si vous avez reçu un message personnel de NocoDB, transférez-le-moi. Sinon, vous n'avez rien à faire.
 - **Une reconnexion vous sera demandée** — NocoDB a déconnecté tous ses utilisateurs par précaution. Votre mot de passe habituel fonctionne.
-- **Liens de partage passés en revue** — Les trois formulaires 2027 (Stands, Ateliers, Conférences) restent accessibles par leur lien, comme prévu. Le tableau des stands se consulte désormais en étant connecté à NocoDB : son lien public, que le site n'utilisait pas, est fermé.
-
-### Ce dont j'ai besoin de votre part
-
-- **Une nouvelle clé Brevo** — La clé qui relie le site à Brevo n'est plus valide et doit être renouvelée, pour que les inscriptions arrivent aussi dans votre liste Brevo. En attendant, elles sont enregistrées dans NocoDB : rien n'est perdu. Le plus simple : dans Brevo, ouvrez « SMTP et API », puis « Clés API », créez une nouvelle clé et transmettez-la-moi. Cela prend deux minutes. Dès que je l'ai, je la mets en place, je vérifie qu'une inscription arrive dans la liste, et je complète cette liste avec les abonnés enregistrés dans NocoDB.
+- **Liens de partage du festival passés en revue** — Les trois formulaires 2027 (Stands, Ateliers, Conférences) restent accessibles par leur lien, comme prévu. Le tableau des stands se consulte désormais en étant connecté à NocoDB : son lien public, que le site n'utilisait pas, est fermé.
 
 **Fichiers modifiés** : `netlify/functions/submit-contact.js`, `netlify/functions/submit-newsletter.js`, `src/components/sections/NewsletterSection.astro`, `CHANGELOG-2026.md`
 
@@ -61,12 +78,12 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Éditeur de pages mis à jour
 
-- **L'éditeur de pages est à jour** — L'éditeur (TinaCMS) est passé à sa version 3, la plus récente, compatible avec le nouveau système de connexion. La connexion, la modification des pages et des articles, la médiathèque et l'enregistrement ont été vérifiés sur la version de test.
-- **Cause** — En novembre, le service qui gère la connexion à l'éditeur (TinaCloud) a changé de système d'identification. Ce nouveau système n'accepte plus les anciennes versions de l'éditeur. Le site lui-même n'a jamais été hors ligne.
+- **La connexion à l'éditeur fonctionne (23 novembre)** — Ouvrez l'éditeur, saisissez votre adresse e-mail, choisissez « Continuer avec l'e-mail », puis entrez votre mot de passe. S'il est provisoire, remplacez-le à la première connexion. Le bouton « GitHub » de cet écran ne vous concerne pas.
 - **Votre contenu est intact** — Pages, articles et images sont enregistrés en dehors de ce service : rien n'a été perdu ni modifié.
-- **Votre accès est rétabli (23 novembre)** — Votre compte est de nouveau actif : la connexion et la médiathèque ont été vérifiées avec lui. Pour vous connecter, ouvrez l'éditeur, saisissez votre adresse e-mail, choisissez « Continuer avec l'e-mail », puis votre mot de passe. Le bouton « GitHub » de cet écran ne concerne pas votre compte. Je vous conseille de remplacer le mot de passe provisoire à la première connexion.
+- **L'éditeur de pages est à jour** — L'éditeur (TinaCMS) est passé à sa version 3, la plus récente, compatible avec le nouveau système de connexion. La connexion, la modification des pages et des articles, la médiathèque et l'enregistrement ont été vérifiés sur la version de test.
 - **Mise à jour majeure annoncée le 30 octobre : c'est fait** — L'éditeur bénéficie aussi des derniers correctifs de sécurité publiés par son fabricant.
 - **Le site public n'est pas concerné** — Rien ne change pour vos visiteurs.
+- **Cause** — En novembre, le service qui gère la connexion à l'éditeur (TinaCloud) a changé de système d'identification. Ce nouveau système n'accepte plus les anciennes versions de l'éditeur. Le site lui-même n'a jamais été hors ligne.
 
 **Fichiers modifiés** : `package.json`, `package-lock.json`, `tina/tina-lock.json`, `.github/workflows/actions.yaml`, `README.md`
 
@@ -108,10 +125,10 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Accès au site rétabli et surveillance automatique du certificat (#35)
 
-- **Le site est de nouveau accessible via outofthebooks.com** — Depuis le 26 octobre, les navigateurs bloquaient l'adresse, car la « carte d'identité » du site (le certificat SSL, celui du petit cadenas) avait expiré. Le site lui-même n'a jamais été hors ligne : il restait accessible via `outofthebooks.netlify.app`. Le certificat est renouvelé (valable jusqu'au 27 janvier 2027) et se renouvellera de nouveau automatiquement.
+- **Le site est de nouveau accessible via outofthebooks.com** — Son certificat de sécurité (SSL, celui du petit cadenas) est renouvelé jusqu'au 27 janvier 2027, et le renouvellement automatique est rétabli. Il avait expiré : depuis le 26 octobre, les navigateurs bloquaient l'adresse habituelle. Le contenu du site est resté intact.
 - **Cause** — Fin septembre, la vérification du nom de domaine entre l'hébergeur (Netlify) et OVH a échoué ponctuellement, et Netlify n'a pas retenté le renouvellement. La configuration chez OVH est correcte : rien à changer de votre côté.
 - **Nouvelle alerte quotidienne** — Le certificat est maintenant vérifié chaque jour, automatiquement (une « GitHub Action »). En cas de souci, je reçois un e-mail environ trois semaines avant l'échéance, bien avant que le problème se voie. L'alerte s'adapte d'elle-même aux certificats plus courts prévus à partir de 2027.
-- **Vérifié** — Aucun signe d'intrusion : le DNS, les certificats émis et les derniers déploiements sont conformes. Le site et ses données sont intacts.
+- **Vérifié** — Aucun signe d'intrusion dans les éléments vérifiés : DNS, certificats émis et derniers déploiements.
 
 **Fichiers modifiés** : `.github/workflows/ssl-check.yml` (nouveau)
 
@@ -121,7 +138,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Espace administrateur mieux protégé (#34)
 
-- **Un vrai mot de passe, vérifié par le serveur** — Avant, le mot de passe de l'espace administrateur était écrit dans le code de la page, et quelqu'un d'un peu technique pouvait le retrouver et lire la page sans le connaître. Désormais, c'est l'hébergeur (Netlify) qui vérifie le mot de passe avant d'envoyer la page (authentification côté serveur). Sans le bon mot de passe, rien n'est affiché.
+- **Un mot de passe vérifié par l'hébergeur** — Netlify contrôle le mot de passe avant d'envoyer la page (authentification côté serveur). Sans le bon mot de passe, rien n'est affiché. L'ancien système protégeait moins bien. Si vous utilisiez l'ancien mot de passe ailleurs, remplacez-le aussi à cet endroit.
 - **Nouveau mot de passe** — Il vous est transmis séparément. L'ancien ne fonctionne plus.
 - **Connexion** — Votre navigateur ouvre une petite fenêtre : saisissez n'importe quel identifiant et le mot de passe. Si rien ne s'affiche (certains navigateurs intégrés), une page d'aide en français explique quoi faire.
 - **Déconnexion** — Nouveau bouton « Se déconnecter » dans le menu. Il fonctionne dans Chrome, Firefox et Edge. Dans Safari, il faut fermer complètement le navigateur.
@@ -160,7 +177,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Mises à jour de sécurité
 
-- **Traitement des images à jour** — La brique qui prépare les photos envoyées via les formulaires du festival (la librairie « sharp ») passe à sa version corrigée. Sa version précédente commençait à être ciblée par des attaques connues. Les 158 images du festival ont été régénérées et vérifiées une à une.
+- **Traitement des images à jour** — La brique qui prépare les photos envoyées via les formulaires du festival (la librairie « sharp ») passe à sa version corrigée. Cette version corrige une faille de sécurité connue. Les 158 images du festival ont été régénérées et vérifiées une à une.
 - **Autres briques techniques mises à jour** — Plusieurs composants utilisés lors de la construction du site passent à leur version corrigée, et un composant inutilisé est supprimé.
 - **L'éditeur de pages (TinaCMS) reste inchangé** — Sa mise à jour complète, plus lourde, est prévue dans le cadre de la maintenance préventive. Les points restants ne concernent que l'éditeur, réservé aux personnes connectées.
 
@@ -226,7 +243,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrections
 
-- **Page À propos** — La section « Nos missions » affichait « [object Object] » à la place du texte. Le contenu est restauré, et un garde-fou empêche ce problème de revenir.
+- **Page À propos** — Le texte de « Nos missions » s'affiche de nouveau correctement, et un garde-fou évite que le problème revienne.
 
 ### Améliorations
 
@@ -276,9 +293,9 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 - **Fiches pédagogiques et contact** — Chaque formulaire fonctionne désormais de façon indépendante, sans risque d'interférence entre eux.
 - **Fiches de 2026** — Les années 2026 à 2029 sont ajoutées dans la base de données. Les fiches de cette année s'enregistrent normalement.
-- **Newsletter (Brevo)** — L'inscription fonctionne de manière fiable en production, et le consentement « Politique de confidentialité acceptée » est bien enregistré, y compris lors d'une réinscription.
+- **Newsletter (Brevo)** — Le formulaire et l'enregistrement du consentement « Politique de confidentialité acceptée » ont été adaptés.
 - **Messages clairs pour les visiteurs** — En cas de difficulté, le visiteur lit « Le service d'inscription est temporairement indisponible. Veuillez réessayer dans quelques minutes. »
-- **Tests automatiques** — Les trois formulaires sont testés automatiquement, y compris dans des conditions réelles.
+- **Tests automatiques** — Les trois formulaires sont testés automatiquement.
 
 ### Pied de page
 
@@ -303,7 +320,7 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ### Corrections
 
-- **Site de nouveau en ligne** — Une icône invalide saisie dans l'éditeur bloquait la mise à jour du site. Elle est remplacée.
+- **Site de nouveau en ligne** — Une icône que le site ne reconnaissait pas bloquait sa mise à jour. Elle est remplacée.
 - **Couleurs des catégories restaurées** — Elles avaient été effacées par une sauvegarde automatique de l'éditeur.
 - **Section « Nous soutenir »** — Le menu reflète le nouveau nom (anciennement « Contenu Premium »).
 

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import { Api } from 'nocodb-sdk';
 import slugify from 'slugify';
+import { shouldFetchNocoDB } from '../utils/nocodbBuild.js';
 
 // Charger les variables d'environnement
 dotenv.config();
@@ -582,9 +583,20 @@ async function saveFichesToFiles(fiches) {
 async function main() {
   console.log('🚀 Démarrage de la génération des fiches pédagogiques...');
 
-  // Récupérer les fiches depuis NocoDB (lève une erreur en cas d'échec :
-  // le build s'arrête avant toute suppression de fichier)
-  const fiches = await fetchFichesPedagogiques();
+  if (!shouldFetchNocoDB()) {
+    console.log('⏭️ Build de test : fiches du dépôt utilisées, NocoDB non consulté.');
+    return;
+  }
+
+  // Sans réponse de NocoDB, rien n'est supprimé : les fiches du dépôt restent en place.
+  let fiches;
+  try {
+    fiches = await fetchFichesPedagogiques();
+  } catch (error) {
+    // Message seul : l'objet d'erreur axios contient le header xc-token
+    console.warn('⚠️ NocoDB indisponible : fiches du dépôt conservées.', error.message);
+    return;
+  }
 
   // Une liste vide signale une vue ou un filtre mal configuré : sans ce garde,
   // toutes les fiches déjà générées seraient supprimées.

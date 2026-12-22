@@ -10,6 +10,7 @@ import dotenv from 'dotenv';
 import { Api } from 'nocodb-sdk';
 import { Poppler } from 'node-poppler';
 import { normalizeDay, organizeEventsByDay } from '../utils/festivalDays.js';
+import { shouldFetchNocoDB } from '../utils/nocodbBuild.js';
 
 // Charger les variables d'environnement
 dotenv.config();
@@ -348,6 +349,11 @@ async function main() {
   try {
     console.log('🚀 Début de la génération des données du festival...');
 
+    if (!shouldFetchNocoDB()) {
+      console.log('⏭️ Build de test : programme du dépôt utilisé, NocoDB non consulté.');
+      return;
+    }
+
     // Lancer l'auto-test au début du build
     testCalculateEndTime();
 
@@ -375,6 +381,13 @@ async function main() {
     // Récupérer les conférences
     console.log('🎤 Récupération des conférences...');
     const conferencesResponse = await fetchConferences();
+
+    // Sans réponse de NocoDB, le programme et les images du dépôt restent en place :
+    // le site se construit avec les dernières données enregistrées, jamais avec un programme vide.
+    if (standsResponse.unavailable || ateliersResponse.unavailable || conferencesResponse.unavailable) {
+      console.warn('⚠️ NocoDB indisponible : programme du dépôt conservé.');
+      return;
+    }
 
     // Vérifier si des données ont changé
     const dataChanged = standsResponse.dataChanged || ateliersResponse.dataChanged || conferencesResponse.dataChanged;
@@ -667,7 +680,7 @@ async function fetchStands() {
     }
 
     console.error('❌ Aucune donnée disponible pour les stands (ni API, ni cache)');
-    return { list: [], dataChanged: true }; // Indiquer un changement en cas d'erreur pour forcer la regénération
+    return { list: [], dataChanged: true, unavailable: true };
   }
 }
 
@@ -697,7 +710,7 @@ async function fetchAteliers() {
     }
 
     console.error('❌ Aucune donnée disponible pour les ateliers (ni API, ni cache)');
-    return { list: [], dataChanged: true };
+    return { list: [], dataChanged: true, unavailable: true };
   }
 }
 
@@ -727,7 +740,7 @@ async function fetchConferences() {
     }
 
     console.error('❌ Aucune donnée disponible pour les conférences (ni API, ni cache)');
-    return { list: [], dataChanged: true };
+    return { list: [], dataChanged: true, unavailable: true };
   }
 }
 

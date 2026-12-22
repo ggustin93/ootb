@@ -1,4 +1,5 @@
 import { Api } from 'nocodb-sdk';
+import { tableAnswers } from '../lib/table-answers.js';
 
 // Configuration NocoDB - sécurisée car exécutée côté serveur uniquement
 const NOCODB_BASE_URL = process.env.NOCODB_BASE_URL || 'https://app.nocodb.com';
@@ -88,6 +89,11 @@ export const config = {
 };
 
 export default async (request) => {
+  if (request.method === 'GET') {
+    const success = await tableAnswers(initNocoDBApi(), NOCODB_ORG_ID, NOCODB_PROJECT_ID, NOCODB_TABLE_ID);
+    return Response.json({ success }, { status: success ? 200 : 503 });
+  }
+
   // Gérer les requêtes POST (soumission d'un message de contact)
   if (request.method === 'POST') {
     console.log('🔄 Requête POST reçue à /api/submit-contact');

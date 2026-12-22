@@ -3,7 +3,7 @@
  * face à un faux serveur NocoDB local. Aucune donnée réelle, aucun accès réseau.
  *
  * Vérifie que :
- * - un GET ne lit rien dans NocoDB et ne renvoie aucune donnée ;
+ * - un GET dit seulement si la table répond, sans lire ni renvoyer de donnée personnelle ;
  * - la requête ne choisit ni la base ni la table visées ;
  * - les données personnelles ne sont pas écrites dans les logs ;
  * - la fonction newsletter se charge une fois empaquetée comme sur Netlify.
@@ -109,14 +109,35 @@ async function run() {
   const contact = caller(contactModule.default);
   const newsletter = caller(newsletterModule.default);
 
-  // 1. Contact : un GET ne lit rien
-  requests.length = 0;
-  const contactGet = await contact({ httpMethod: 'GET' });
+  // 1. Un GET sert au contrôle quotidien : il dit si la table répond, et rien d'autre
+  const assertHealthCheck = async (name, call, tablePath) => {
+    requests.length = 0;
+    captureLogs();
+    const up = await call();
+    releaseLogs();
+    assert(up.statusCode === 200 && up.body === '{"success":true}', `${name}, GET → 200, sans donnée`);
+    const [query] = requests;
+    assert(
+      requests.length === 1 && query.method === 'GET' && query.url.includes(tablePath),
+      `${name}, GET : une seule lecture, dans sa table`
+    );
+    assert(
+      /[?&]fields=Id(&|$)/.test(query.url) && query.url.includes('limit=1'),
+      `${name}, GET : lit au plus un numéro`
+    );
+
+    nocoDBFails = true;
+    logs.length = 0;
+    captureLogs();
+    const down = await call();
+    releaseLogs();
+    nocoDBFails = false;
+    assert(down.statusCode === 503 && down.body === '{"success":false}', `${name}, NocoDB en panne → 503, sans détail`);
+    assert(!logs.some((l) => l.includes(VISITOR_EMAIL)), `${name}, NocoDB en panne : aucune adresse dans les logs`);
+  };
   releaseLogs();
   console.log('\n🧪 Contact, mode production');
-  assert(contactGet.statusCode === 405, 'GET → 405');
-  assert(requests.length === 0, 'GET ne lit rien dans NocoDB');
-  assert(!contactGet.body.includes(SECRET_ROW.Auteur), 'GET ne renvoie aucune ligne');
+  await assertHealthCheck('contact', () => contact({ httpMethod: 'GET' }), '/pn7128r4idyluf0/mza30wqm38wsmib');
 
   // 2. Contact : le message envoyé ne part pas dans les logs
   logs.length = 0;
@@ -190,17 +211,8 @@ async function run() {
     assertRefused(answer, /vérifi/i, `corps ${body}`);
   }
 
-  // 3. Newsletter : un GET ne lit rien
-  requests.length = 0;
-  captureLogs();
-  const newsGet = await newsletter({
-    httpMethod: 'GET',
-  });
-  releaseLogs();
   console.log('\n🧪 Newsletter, mode production');
-  assert(newsGet.statusCode === 405, 'GET → 405');
-  assert(requests.length === 0, 'GET ne lit rien dans NocoDB');
-  assert(!newsGet.body.includes(SECRET_ROW.Email), 'GET ne renvoie aucun abonné');
+  await assertHealthCheck('newsletter', () => newsletter({ httpMethod: 'GET' }), '/p41z6qweidro6nu/m6hnpjey4laav0z');
 
   // 4. Newsletter : la requête ne choisit ni la base ni la table
   requests.length = 0;
@@ -376,7 +388,8 @@ async function run() {
   const onlyMessage = (res) => Object.keys(JSON.parse(res.body)).sort().join() === 'message,success';
   assert(onlyMessage(sheetFailure), 'NocoDB refuse : la réponse ne contient que le message');
   assert(onlyMessage(await postSheet('{illisible')), 'requête illisible : la réponse ne contient que le message');
-  assert(onlyMessage(await postSheet(undefined, 'GET')), 'GET : la réponse ne contient que le message');
+  assert(onlyMessage(await postSheet(undefined, 'PUT')), 'PUT : la réponse ne contient que le message');
+  await assertHealthCheck('fiches', () => sheet({ httpMethod: 'GET' }), '/base-des-fiches/mur92i1x276ldbg');
 
   // 8b. Sans jeton NocoDB : un envoi non enregistré n'est jamais confirmé, sauf en développement local
   console.log('\n🧪 Sans jeton NocoDB');
@@ -422,6 +435,16 @@ async function run() {
   );
 
   const { handler: sheetWithoutToken } = await import('../submit-pedagogical-sheet.js?sans-jeton');
+  for (const [name, call] of Object.entries({
+    contact: contactWithoutToken,
+    newsletter: newsletterWithoutToken,
+    fiches: sheetWithoutToken,
+  })) {
+    captureLogs();
+    const res = await call({ httpMethod: 'GET' });
+    releaseLogs();
+    assert(res.statusCode === 503, `${name}, GET sans jeton → 503`);
+  }
   await assertOnlySimulatedLocally('fiches', () =>
     sheetWithoutToken({ httpMethod: 'POST', headers: { 'content-type': 'application/json' }, body: validSheet })
   );

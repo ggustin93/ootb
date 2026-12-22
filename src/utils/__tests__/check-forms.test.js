@@ -1,5 +1,5 @@
 /**
- * Contrôle quotidien des formulaires (scripts/check-forms.mjs), face à un faux site et un faux NocoDB.
+ * Contrôle quotidien des formulaires (scripts/check-forms.mjs), face à un faux site.
  * Aucune donnée réelle, aucun accès réseau.
  */
 import { test, before, after, beforeEach } from 'node:test';
@@ -9,123 +9,94 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPT = fileURLToPath(new URL('../../../scripts/check-forms.mjs', import.meta.url));
-const CONTROL_EMAIL = 'controle@example.org';
 
-const NEWSLETTER = 'POST /api/submit-newsletter';
 const CONTACT = 'GET /api/submit-contact';
+const NEWSLETTER = 'GET /api/submit-newsletter';
 const SHEET = 'GET /.netlify/functions/submit-pedagogical-sheet';
-const CONTACT_TABLE = 'GET /api/v2/tables/mza30wqm38wsmib/records/count';
-const SHEET_TABLE = 'GET /api/v2/tables/mur92i1x276ldbg/records/count';
 
-const refused = [400, { success: false, message: 'Adresse incorrecte' }];
-const healthy = {
-  [NEWSLETTER]: (body) => (body.email ? [200, { success: true, message: 'Merci' }] : refused),
-  [CONTACT]: () => [405, { success: false }],
-  [SHEET]: () => [405, { success: false }],
-  [CONTACT_TABLE]: () => [200, { count: 3 }],
-  [SHEET_TABLE]: () => [200, { count: 3 }],
-};
+const healthy = { status: 200, body: '{"success":true}' };
+const down = { status: 503, body: '{"success":false}' };
 
 let routes;
 let requests;
 let server;
+let siteUrl;
 
 before(async () => {
-  server = http.createServer(async (req, res) => {
-    let raw = '';
-    for await (const chunk of req) raw += chunk;
+  server = http.createServer((req, res) => {
     const name = `${req.method} ${req.url}`;
-    const body = raw ? JSON.parse(raw) : {};
-    requests.push({ name, body });
-    const [status, answer] = routes[name]?.(body) ?? [404, {}];
-    res.writeHead(status, { 'Content-Type': 'application/json' }).end(JSON.stringify(answer));
+    requests.push(name);
+    const answers = routes[name] ?? [{ status: 404, body: '' }];
+    const { status, body, headers } = answers.length > 1 ? answers.shift() : answers[0];
+    res.writeHead(status, headers).end(body);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  siteUrl = `http://127.0.0.1:${server.address().port}`;
 });
 after(() => server.close());
 beforeEach(() => {
-  routes = { ...healthy };
+  routes = { [CONTACT]: [healthy], [NEWSLETTER]: [healthy], [SHEET]: [healthy] };
   requests = [];
 });
 
 /** Lance le contrôle comme le fait GitHub et rend son code de sortie et son journal. */
-function runCheck(env = {}) {
-  const url = `http://127.0.0.1:${server.address().port}`;
-  const child = spawn(process.execPath, [SCRIPT], {
-    env: {
-      SITE_URL: url,
-      NOCODB_BASE_URL: url,
-      NOCODB_API_TOKEN: 'jeton-de-test',
-      FORMS_CHECK_EMAIL: CONTROL_EMAIL,
-      RETRY_DELAY_MS: '10',
-      ...env,
-    },
-  });
+function runCheck(url = siteUrl) {
+  const child = spawn(process.execPath, [SCRIPT], { env: { SITE_URL: url, RETRY_DELAY_MS: '10' } });
   let output = '';
   child.stdout.on('data', (chunk) => (output += chunk));
   child.stderr.on('data', (chunk) => (output += chunk));
   return new Promise((resolve) => child.on('close', (code) => resolve({ code, output })));
 }
 
-test('tout répond : le contrôle réussit, sans second essai', async () => {
+test('les trois formulaires répondent : le contrôle réussit, sans second essai', async () => {
   const { code, output } = await runCheck();
   assert.equal(code, 0, output);
-  assert.equal(requests.length, 6);
+  assert.deepEqual(requests, [CONTACT, NEWSLETTER, SHEET]);
 });
 
-for (const [name, broken, expected] of [
-  ['la newsletter plante', { [NEWSLETTER]: () => [502, {}] }, /❌ Newsletter/],
-  [
-    'la newsletter perd son accès à NocoDB',
-    { [NEWSLETTER]: (body) => (body.email ? [500, { success: false }] : refused) },
-    /❌ Newsletter : la fonction accède à NocoDB/,
-  ],
-  ['le contact a disparu', { [CONTACT]: () => [404, {}] }, /❌ Contact : la fonction/],
-  ['la table du contact refuse le jeton', { [CONTACT_TABLE]: () => [401, {}] }, /❌ Contact : la table/],
-  ['les fiches ont disparu', { [SHEET]: () => [404, {}] }, /❌ Fiches : la fonction/],
-  ['la table des fiches a disparu', { [SHEET_TABLE]: () => [404, {}] }, /❌ Fiches : la table/],
+for (const [route, label] of [
+  [CONTACT, 'Contact'],
+  [NEWSLETTER, 'Newsletter'],
+  [SHEET, 'Fiches'],
 ]) {
-  test(`${name} : le contrôle échoue et dit lequel`, async () => {
-    Object.assign(routes, broken);
+  test(`${label} n'atteint pas NocoDB : le contrôle échoue et le nomme`, async () => {
+    routes[route] = [down];
     const { code, output } = await runCheck();
     assert.equal(code, 1, output);
-    assert.match(output, expected);
+    assert.match(output, new RegExp(`❌ ${label}`));
+    assert.equal(output.match(/❌/g).length, 2, 'seul ce formulaire est signalé, aux deux essais');
+  });
+}
+
+for (const [name, answer] of [
+  ['une page HTML', { status: 200, body: '<h1>Connexion</h1>' }],
+  ['une redirection', { status: 302, body: '', headers: { Location: '/api/submit-newsletter' } }],
+  ['un succès non confirmé', { status: 200, body: '{}' }],
+  ['un corps nul', { status: 200, body: 'null' }],
+]) {
+  test(`${name} ne compte pas comme un formulaire qui marche`, async () => {
+    routes[CONTACT] = [answer];
+    const { code, output } = await runCheck();
+    assert.equal(code, 1, output);
+    assert.match(output, /❌ Contact/);
   });
 }
 
 test('une panne passagère ne donne pas d’alerte, et seul le point en échec est réessayé', async () => {
-  let calls = 0;
-  routes[CONTACT] = () => (++calls === 1 ? [502, {}] : [405, {}]);
+  routes[CONTACT] = [down, healthy];
   const { code, output } = await runCheck();
   assert.equal(code, 0, output);
-  assert.equal(requests.length, 7);
+  assert.deepEqual(requests, [CONTACT, NEWSLETTER, SHEET, CONTACT]);
 });
 
-test('une panne durable reste sous la limite de 5 envois par minute à la newsletter', async () => {
-  routes[NEWSLETTER] = () => [502, {}];
-  assert.equal((await runCheck()).code, 1);
-  assert.equal(requests.filter(({ name }) => name === NEWSLETTER).length, 4);
-});
-
-test('site injoignable : chaque point est signalé, sans arrêt brutal', async () => {
-  const { code, output } = await runCheck({ SITE_URL: 'http://127.0.0.1:1' });
+test('site injoignable : chaque formulaire est signalé, sans arrêt brutal', async () => {
+  const { code, output } = await runCheck('http://127.0.0.1:1');
   assert.equal(code, 1);
-  assert.match(output, /❌ Newsletter/);
-  assert.match(output, /❌ Fiches : la fonction/);
-  assert.match(output, /✅ Fiches : la table/);
+  for (const label of ['Contact', 'Newsletter', 'Fiches']) assert.match(output, new RegExp(`❌ ${label}`));
 });
 
-for (const name of ['NOCODB_API_TOKEN', 'FORMS_CHECK_EMAIL']) {
-  test(`sans ${name}, le contrôle échoue tout de suite et le nomme`, async () => {
-    const { code, output } = await runCheck({ [name]: '' });
-    assert.equal(code, 1);
-    assert.match(output, new RegExp(name));
-    assert.equal(requests.length, 0);
-  });
-}
-
-test('le journal public ne contient ni adresse, ni jeton, ni réponse reçue', async () => {
-  routes[NEWSLETTER] = (body) => [500, { success: false, message: `Panne pour ${body.email}` }];
+test('le journal public ne reprend pas la réponse reçue', async () => {
+  routes[CONTACT] = [{ status: 500, body: '{"message":"Panne pour visiteuse@example.org"}' }];
   const { output } = await runCheck();
-  for (const secret of [CONTROL_EMAIL, 'jeton-de-test', 'Panne pour']) assert.ok(!output.includes(secret), secret);
+  assert.ok(!output.includes('visiteuse'), output);
 });

@@ -5,6 +5,20 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.11] — 2026-12-22
+
+### Formulaires
+
+- **Fiches pédagogiques** — Une adresse e-mail incomplète, un champ rempli seulement d'espaces ou une fiche trop longue sont signalés à la personne avant l'envoi. Auparavant, ces fiches étaient écartées sans message.
+- **Contact** — Si ni la base de données (NocoDB) ni la copie de secours (Netlify Forms) ne répondent, la personne voit un message et garde son texte.
+- **Accessibilité** — Les messages d'erreur de ces deux formulaires sont annoncés par les lecteurs d'écran.
+
+Vérifié par des tests automatiques, sans envoi réel.
+
+**Fichiers modifiés** : `src/pages/contact.astro`, `src/components/forms/`, `netlify/functions/__tests__/`, `tests/`, `.agents/skills/`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.10] — 2026-12-22
 
 ### Newsletter

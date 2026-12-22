@@ -5,6 +5,17 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.0.0/).
 
 ---
 
+## [1.5.5] — 2026-12-22
+
+### Formulaires
+
+- **Contrôle quotidien** — Chaque matin, un contrôle automatique vérifie que les formulaires de contact, de newsletter et de fiches pédagogiques accèdent à leurs tables dans NocoDB. En cas de problème, je reçois un e-mail.
+- **Message de confirmation** — Il s'affiche seulement si l'envoi est enregistré, ou transmis à la copie de secours pour le contact et la newsletter.
+
+**Fichiers modifiés** : `netlify/functions/*.js`, `CHANGELOG-2026.md`
+
+---
+
 ## [1.5.4] — 2026-12-22
 
 ### Formulaires plus clairs et mieux protégés

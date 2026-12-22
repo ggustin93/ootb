@@ -541,14 +541,24 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
             return;
           }
           const result = await response.json().catch(() => null);
-          if (!response.ok || !result?.success) {
+          if (!response.ok || result?.success !== true) {
             showError(result?.message || 'Une erreur est survenue lors de la soumission du formulaire.');
             return;
           }
+
+          // Conserver l'envoi natif à Netlify avec les valeurs du clic, sans modifier les champs à l'écran.
+          form.addEventListener(
+            'formdata',
+            (event) => {
+              formData.forEach((value, name) => event.formData.set(name, value));
+            },
+            { once: true }
+          );
+          form.submit();
+          return;
         }
 
-        // Netlify prévient l'équipe même après un succès et conserve le message en cas de panne.
-        // Réutiliser les champs validés avant l'appel, même si le formulaire a changé depuis.
+        // Fonction injoignable ou en 5xx : vérifier la copie de secours avant de quitter la page.
         try {
           const backup = await fetch(form.action, {
             method: 'POST',
@@ -557,11 +567,7 @@ console.log(`Mode détecté côté serveur: ${isTokenValid ? 'PRODUCTION' : 'TES
           });
           if (!backup.ok) throw new Error('Netlify Forms indisponible');
         } catch {
-          showError(
-            response?.ok
-              ? 'Votre message a déjà été enregistré, mais nous n’avons pas pu prévenir l’équipe. Inutile de le renvoyer.'
-              : 'Envoi non confirmé. Votre texte est conservé sur cette page. Réessayez dans quelques minutes.'
-          );
+          showError('Envoi non confirmé. Votre texte est conservé sur cette page. Réessayez dans quelques minutes.');
           return;
         }
         window.location.href = form.action;
